@@ -28,7 +28,7 @@
     <button id="echoEnterBtn" class="echo-logo-btn" type="button" aria-label="اضغط على الصورة للدخول إلى الصفحة الرئيسية">
       <div class="echo-logo-frame">
         <img
-          src="assets/lspd-logo.png"
+          src="assets/lspd-logo.png?v=2"
           alt="Los Santos Police Department"
           class="echo-logo-img"
         />
@@ -39,56 +39,33 @@
     <div class="echo-credit">اعداد ABU D7IM</div>
   </div>
 
-  <!-- Login Gate -->
-  <div id="loginGate" class="login-gate is-hidden" role="dialog" aria-label="تسجيل الدخول">
-    <div class="login-card">
-      <div class="login-logo-wrap">
-        <img src="assets/lspd-logo.png" alt="LSPD Echo" class="login-logo-img" />
-      </div>
-      <h2 class="login-title">تسجيل الدخول للبوابة</h2>
-      <p class="login-sub">أدخل اسم المستخدم وكلمة المرور للدخول كعضو أو كإدارة</p>
-
-      <form id="loginForm" class="styled-form">
-        <div class="form-group">
-          <label for="loginUsernameInput">اسم المستخدم (Username)</label>
-          <input type="text" id="loginUsernameInput" dir="ltr" placeholder="Username" autocomplete="username" required />
-        </div>
-        <div class="form-group">
-          <label for="loginPasswordInput">كلمة المرور (Password)</label>
-          <input type="password" id="loginPasswordInput" dir="ltr" placeholder="••••••" autocomplete="current-password" required />
-        </div>
-        <div id="loginErrorMsg" class="login-error" style="display:none;"></div>
-        <button type="submit" class="btn btn-primary btn-full">دخول للموقع</button>
-      </form>
-
-      <div class="login-footer-credit">اعداد ABU D7IM</div>
-    </div>
-  </div>
-
   <div class="app-shell is-locked" id="appShell">
     <!-- Icon rail -->
     <nav class="rail" aria-label="التنقل الرئيسي">
-      <img src="assets/lspd-logo.png" alt="LSPD" class="rail-logo" />
+      <img src="assets/lspd-logo.png?v=2" alt="LSPD" class="rail-logo" />
       <div class="rail-group">
         <button type="button" class="rail-btn active" data-jump-view="welcome" data-tip="الرئيسية"><span><i class="fa-solid fa-house" aria-hidden="true"></i></span><em>الرئيسية</em></button>
-        <button type="button" class="rail-btn" id="menuToggleBtn" aria-label="ملفات العساكر" aria-expanded="false" data-tip="ملفات العساكر"><span><i class="fa-solid fa-id-card" aria-hidden="true"></i></span><em>العساكر</em></button>
-        <button type="button" class="rail-btn" data-jump-view="evaluations" data-tip="تقييم العساكر"><span><i class="fa-solid fa-star" aria-hidden="true"></i></span><em>التقييم</em></button>
-        <button type="button" class="rail-btn" data-jump-view="attendance" data-tip="تحضير العساكر"><span><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span><em>التحضير</em></button>
+        <button type="button" class="rail-btn guest-or-profile" data-jump-view="profile" data-tip="ملفي الشخصي"><span><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span><em>ملفي</em></button>
+        <button type="button" class="rail-btn admin-only" id="menuToggleBtn" aria-label="ملفات العساكر" aria-expanded="false" data-tip="ملفات العساكر"><span><i class="fa-solid fa-id-card" aria-hidden="true"></i></span><em>العساكر</em></button>
+        <button type="button" class="rail-btn admin-only" data-jump-view="evaluations" data-tip="تقييم العساكر"><span><i class="fa-solid fa-star" aria-hidden="true"></i></span><em>التقييم</em></button>
+        <button type="button" class="rail-btn admin-only" data-jump-view="attendance" data-tip="تحضير العساكر"><span><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span><em>التحضير</em></button>
         <button type="button" class="rail-btn" data-jump-view="hierarchy" data-tip="السلم الإداري"><span><i class="fa-solid fa-medal" aria-hidden="true"></i></span><em>السلم</em></button>
-        <button type="button" class="rail-btn" data-jump-view="promotions" data-tip="متطلبات الترقية"><span><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span><em>الترقية</em></button>
+        <button type="button" class="rail-btn" data-jump-view="topofficers" data-tip="عساكر الأسبوع والشهر"><span><i class="fa-solid fa-trophy" aria-hidden="true"></i></span><em>المتميزون</em></button>
+        <button type="button" class="rail-btn admin-only" data-jump-view="promotions" data-tip="متطلبات الترقية"><span><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span><em>الترقية</em></button>
       </div>
       <div class="rail-group rail-bottom">
-        <button type="button" class="rail-btn topbar-btn-admin" id="topAdminMenuBtn" data-tip="الإدارة"><span><i class="fa-solid fa-gear" aria-hidden="true"></i></span><em>الإدارة</em></button>
-        <button type="button" class="rail-btn rail-logout topbar-btn-logout" id="logoutBtn" data-tip="خروج"><span><i class="fa-solid fa-power-off" aria-hidden="true"></i></span><em>خروج</em></button>
+        <button type="button" class="rail-btn guest-only" data-jump-view="login" data-tip="تسجيل الدخول"><span><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i></span><em>دخول</em></button>
+        <button type="button" class="rail-btn topbar-btn-admin admin-only" id="topAdminMenuBtn" data-tip="الإدارة"><span><i class="fa-solid fa-gear" aria-hidden="true"></i></span><em>الإدارة</em></button>
+        <button type="button" class="rail-btn rail-logout topbar-btn-logout auth-only" id="logoutBtn" data-tip="خروج"><span><i class="fa-solid fa-power-off" aria-hidden="true"></i></span><em>خروج</em></button>
       </div>
     </nav>
 
     <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 
-    <aside id="sidebar" class="sidebar" aria-label="القائمة الجانبية">
+    <aside id="sidebar" class="sidebar admin-only" aria-label="القائمة الجانبية">
       <div class="sidebar-header">
         <div class="sidebar-emblem-wrap">
-          <img src="assets/lspd-logo.png" alt="Los Santos Police Department" class="sidebar-emblem" />
+          <img src="assets/lspd-logo.png?v=2" alt="Los Santos Police Department" class="sidebar-emblem" />
         </div>
         <div class="sidebar-title-group">
           <span class="sidebar-dept">LOS SANTOS POLICE</span>
@@ -153,6 +130,10 @@
           <span class="nav-text">متطلبات الترقية</span>
           <span class="nav-badge nav-badge-att" id="promoReadyCountBadge">0</span>
         </button>
+        <button class="nav-item nav-item-eval" data-view="topofficers" id="nav-topofficers">
+          <span class="nav-icon" aria-hidden="true"><i class="fa-solid fa-trophy" aria-hidden="true"></i></span>
+          <span class="nav-text">عساكر الأسبوع والشهر</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -176,8 +157,12 @@
             <button type="button" data-theme-set="light" title="Day / نهاري"><i class="fa-solid fa-sun" aria-hidden="true"></i></button>
             <button type="button" data-theme-set="dark" title="Night / ليلي"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
           </div>
-          <span class="topbar-mode-hint" id="portalModeHint">وضع العرض للأعضاء</span>
-          <div class="topbar-user-pill" id="currentUserPill">
+          <span class="topbar-mode-hint" id="portalModeHint">وضع التصفح العام</span>
+          <button type="button" class="btn btn-primary btn-xs topbar-login-btn guest-only" data-jump-view="login">
+            <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+            <span>تسجيل الدخول</span>
+          </button>
+          <div class="topbar-user-pill auth-only" id="currentUserPill">
             <span class="topbar-user-dot"></span>
             <span id="currentUserNameLabel" dir="ltr">—</span>
             <span class="topbar-role-badge" id="currentUserRoleBadge">عضو</span>
@@ -186,6 +171,39 @@
       </header>
 
     <main class="main-content" id="mainContent">
+      <!-- 0. Personal Profile (بروفايل العضو) -->
+      <section id="view-profile" class="view-section" aria-label="الملف الشخصي">
+        <div id="profileRoot" class="pf-root"></div>
+      </section>
+
+      <!-- 0.5 Login Section (قسم تسجيل الدخول للبيانات الخاصة والإدارة) -->
+      <section id="view-login" class="view-section" aria-labelledby="loginSectionTitle">
+        <div class="login-section-wrap">
+          <div class="login-card">
+            <div class="login-logo-wrap">
+              <img src="assets/lspd-logo.png?v=2" alt="LSPD Echo" class="login-logo-img" />
+            </div>
+            <h2 id="loginSectionTitle" class="login-title">تسجيل الدخول للبوابة</h2>
+            <p class="login-sub" id="loginSectionSub">سجّل دخولك للوصول إلى ملفك الشخصي وبياناتك الخاصة، أو للدخول كإدارة</p>
+
+            <form id="loginForm" class="styled-form">
+              <div class="form-group">
+                <label for="loginUsernameInput">اسم المستخدم (Username)</label>
+                <input type="text" id="loginUsernameInput" dir="ltr" placeholder="Username / Discord ID" autocomplete="username" required />
+              </div>
+              <div class="form-group">
+                <label for="loginPasswordInput">كلمة المرور (Password)</label>
+                <input type="password" id="loginPasswordInput" dir="ltr" placeholder="••••••" autocomplete="current-password" required />
+              </div>
+              <div id="loginErrorMsg" class="login-error" style="display:none;"></div>
+              <button type="submit" class="btn btn-primary btn-full">تسجيل الدخول</button>
+            </form>
+
+            <div class="login-footer-credit">اعداد ABU D7IM</div>
+          </div>
+        </div>
+      </section>
+
       <!-- 1. Welcome View (الدخولية) -->
       <section id="view-welcome" class="view-section active" aria-labelledby="welcomeHeading">
         <div class="welcome-stage">
@@ -199,23 +217,26 @@
               <span class="hero-kicker dispatch"><i class="dispatch-dot" aria-hidden="true"></i><span dir="auto" data-no-i18n data-en="DISPATCH: Echo squad, head to the active shotfire call" data-ar="غرفة العمليات: سكواد إيكو، توجّهوا إلى بلاغ إطلاق النار النشط">غرفة العمليات: سكواد إيكو، توجّهوا إلى بلاغ إطلاق النار النشط</span></span>
               <div class="hero-content">
                 <div class="welcome-logo-frame">
-                  <img src="assets/lspd-logo.png" alt="Los Santos Police Department" class="welcome-logo" />
+                  <img src="assets/lspd-logo.png?v=2" alt="Los Santos Police Department" class="welcome-logo" />
                 </div>
                 <div class="hero-text">
                   <h1 id="welcomeHeading" class="welcome-title" dir="ltr">Welcome</h1>
                   <p class="welcome-subtitle">
-                    أهلاً بكم في بوابة شرطة لوس سانتوس — اختر اسم العسكري من القائمة لاستعراض ملفه الخاص، أو انتقل إلى قسم تقييم العساكر.
+                    أهلاً بكم في بوابة شرطة لوس سانتوس — تصفّح السلم الإداري والمتميزين والأفراد المسجلين، أو سجّل دخولك للوصول لملفك الشخصي.
                   </p>
                 </div>
               </div>
             </div>
 
             <div class="welcome-actions">
-              <button class="btn btn-primary" data-jump-view="evaluations"><span><i class="fa-solid fa-star" aria-hidden="true"></i></span><span>تقييم العساكر</span></button>
-              <button class="btn btn-outline" data-jump-view="attendance"><span><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span><span>تحضير العساكر</span></button>
+              <button class="btn btn-primary admin-only" data-jump-view="evaluations"><span><i class="fa-solid fa-star" aria-hidden="true"></i></span><span>تقييم العساكر</span></button>
+              <button class="btn btn-primary guest-or-profile" data-jump-view="profile"><span><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span><span>ملفي الشخصي</span></button>
+              <button class="btn btn-outline admin-only" data-jump-view="attendance"><span><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span><span>تحضير العساكر</span></button>
               <button class="btn btn-outline" data-jump-view="hierarchy"><span><i class="fa-solid fa-medal" aria-hidden="true"></i></span><span>السلم الإداري</span></button>
-              <button class="btn btn-outline" data-jump-view="promotions"><span><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span><span>متطلبات الترقية</span></button>
-              <button class="btn btn-outline" id="jumpFirstOfficerBtn"><span><i class="fa-solid fa-id-card" aria-hidden="true"></i></span><span>استعراض ملفات العساكر</span></button>
+              <button class="btn btn-outline" data-jump-view="topofficers"><span><i class="fa-solid fa-trophy" aria-hidden="true"></i></span><span>عساكر الأسبوع والشهر</span></button>
+              <button class="btn btn-outline guest-only" data-jump-view="login"><span><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i></span><span>تسجيل الدخول</span></button>
+              <button class="btn btn-outline admin-only" data-jump-view="promotions"><span><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span><span>متطلبات الترقية</span></button>
+              <button class="btn btn-outline admin-only" id="jumpFirstOfficerBtn"><span><i class="fa-solid fa-id-card" aria-hidden="true"></i></span><span>استعراض ملفات العساكر</span></button>
             </div>
           </div>
 
@@ -224,7 +245,7 @@
               <span class="stat-mini-label">في الخدمة / مهمة</span>
               <strong class="stat-mini-val" id="statOnDutyCount">0</strong>
             </div>
-            <div class="stat-mini-card">
+            <div class="stat-mini-card admin-only">
               <span class="stat-mini-label">إجمالي التقييمات</span>
               <strong class="stat-mini-val" id="statTotalEvalsCount">0</strong>
             </div>
@@ -270,6 +291,10 @@
             <button class="btn btn-outline btn-sm admin-only" id="promoteOfficerBtn" title="ترقية العسكري للرتبة التالية" style="display:none;">
               <span><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></span>
               <span>ترقية للرتبة التالية</span>
+            </button>
+            <button class="btn btn-outline btn-sm" id="previewProfileBtn" title="شاهد البروفايل كما يراه العسكري">
+              <span><i class="fa-solid fa-eye" aria-hidden="true"></i></span>
+              <span>معاينة البروفايل</span>
             </button>
             <button class="btn btn-outline btn-sm" id="printOfficerBtn" title="طباعة أو حفظ الملف PDF">
               <span><i class="fa-solid fa-print" aria-hidden="true"></i></span>
@@ -603,7 +628,7 @@
         <div class="panel-card eval-attendance-panel">
           <div class="panel-header">
             <h3>ملخص الساعات والحضور وترتيب أفضل عسكري</h3>
-            <button type="button" class="btn btn-outline btn-xs" data-jump-view="attendance">فتح قسم التحضير ←</button>
+            <button type="button" class="btn btn-outline btn-xs admin-only" data-jump-view="attendance">فتح قسم التحضير ←</button>
           </div>
           <div class="table-responsive">
             <table class="data-table">
@@ -892,6 +917,22 @@
         </div>
       </section>
 
+      <!-- 6.5 Officers of the Week / Month (عساكر الأسبوع والشهر) -->
+      <section id="view-topofficers" class="view-section" aria-labelledby="topOfficersHeading">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumbs admin-only">
+              <button class="crumb-link" data-jump-view="welcome">Welcome</button>
+              <span>/</span>
+              <span>عساكر الأسبوع والشهر</span>
+            </div>
+            <h2 id="topOfficersHeading" class="page-title">عساكر الأسبوع والشهر</h2>
+          </div>
+        </div>
+        <div id="toAdminRoot" class="admin-only"></div>
+        <div id="toBoardRoot" class="to-board"></div>
+      </section>
+
       <!-- 7. Admin Portal & Accounts Manager (قسم الإدارة) -->
       <section id="view-admin" class="view-section" aria-labelledby="adminSectionHeading">
         <div class="page-header">
@@ -907,6 +948,7 @@
             <button class="btn btn-outline btn-sm" data-jump-view="evaluations"><i class="fa-solid fa-star" aria-hidden="true"></i> التقييمات والساعات</button>
             <button class="btn btn-outline btn-sm" data-jump-view="attendance"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> التحضير</button>
             <button class="btn btn-outline btn-sm" data-jump-view="promotions"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> متطلبات الترقية والرتب</button>
+            <button class="btn btn-outline btn-sm" data-jump-view="topofficers"><i class="fa-solid fa-trophy" aria-hidden="true"></i> عساكر الأسبوع والشهر</button>
             <button class="btn btn-outline btn-sm" data-jump-view="hierarchy"><i class="fa-solid fa-medal" aria-hidden="true"></i> السلم الإداري</button>
           </div>
         </div>
@@ -945,6 +987,11 @@
                 </div>
               </div>
 
+              <div class="form-group">
+                <label for="newAccOfficer">ربط بملف عسكري (لعرض البروفايل)</label>
+                <select id="newAccOfficer"></select>
+              </div>
+
               <div class="form-actions">
                 <button type="submit" class="btn btn-primary btn-full">+ إنشاء الحساب وحفظه</button>
               </div>
@@ -957,6 +1004,7 @@
               <h3>الحسابات المسجلة</h3>
               <span class="panel-tag" id="accountsCountTag">2 حساب</span>
             </div>
+            <input type="search" id="accountsSearchInput" class="att-search-input" placeholder="ابحث بالاسم أو رقم الديسكورد..." aria-label="بحث في الحسابات" style="margin-bottom:12px;" />
             <div id="adminAccountsList" class="evaluations-list">
               <!-- Populated dynamically by app.js -->
             </div>

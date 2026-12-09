@@ -9,41 +9,44 @@
     { key: "reports", label: "جودة التقارير والأدلة" }
   ];
 
-  const OFFICER_NAMES = [
-    "Saad Hazza",
-    "JEHAD ASIRI",
-    "Faisal Aljhny",
-    "Carlos Rivera",
-    "SULTAN ALANSARI",
-    "Jehad Basem",
-    "Nawaf Nasser",
-    "Ahmed Mansy",
-    "Fahad AlOtaibi",
-    "Fhdy Fahad",
-    "Nawaf Alzahrani",
-    "Saad Mohammed",
-    "Saud Alirshede",
-    "Hank Hoover",
-    "Muteb Mansour",
-    "Abdullah Naif",
-    "Rakan AlSalem",
-    "Dhiab Khalfan",
-    "Abdullah Mubarak",
-    "Nawaf Alharbi",
-    "Suhail Mubark",
-    "Mohammed Alharbi",
-    "Ethan Winters",
-    "Osama Alqahtani",
-    "Mohammed Alzahrani",
-    "Hasan Alsharif",
-    "Musab Shamshoun",
-    "Alwaleed Khalid",
-    "Tamim ali",
-    "Mithaq Al-Otaibi",
-    "Ziyad AlAhmari",
-    "dhaydan altamimi",
-    "Thabit Bnjabal"
+  // الاسم + رقم الديسكورد (نص وليس رقم: الأرقام الطويلة تفقد دقتها في JavaScript)
+  const ROSTER = [
+    ["Saad Hazza", "507189446832029726"],
+    ["JEHAD ASIRI", "619122036182089728"],
+    ["Faisal Ajhny", "743516535527833731"],
+    ["Carlos Rivera", "1327923936469585971"],
+    ["SULTAN ALANSARI", "727261209082068993"],
+    ["Jehad Basem", "897052587956768808"],
+    ["Nawaf Nasser", "1269607155678576672"],
+    ["Ahmed Mansy", "1217573796437954684"],
+    ["Fahad AlOtaibi", "279190187915870219"],
+    ["Fhdy Fahad", "526202892496142347"],
+    ["Nawaf Alzahrani", "879220216729600030"],
+    ["Saad Mohammed", "612206982060965898"],
+    ["Saud Alrshede", "1238423807275040798"],
+    ["Hank Hoover", "450822208789676045"],
+    ["Muteb Mansour", "1151811933398388777"],
+    ["Abdullah Naif", "537507194141409290"],
+    ["Rakan AlSalem", "1155593286988341248"],
+    ["Dhiab Khalfan", "662204496142794773"],
+    ["Abdullah Mubarak", "698504509520871474"],
+    ["Nawaf Alharbi", "870453200413667329"],
+    ["Suhail Mubark", "284322792126808064"],
+    ["Mohammed Alharbi", "648607301359632454"],
+    ["Ethan Winters", "972256003754188830"],
+    ["Osama Alqahtani", "763474106678509638"],
+    ["Mohammed Alzahrani", "479864153243254784"],
+    ["Hasan Alsharif", "227024652847939584"],
+    ["Musab Shamshoun", "596967374142570498"],
+    ["Alwaleed Khalid", "326075573585707009"],
+    ["Tamim ali", "833507211568873473"],
+    ["Mithaq Al-Otaibi", "1051620405632315452"],
+    ["Ziyad AlAhmari", "298976133377032192"],
+    ["dhaydan altamimi", "576934691488137228"],
+    ["Thabit BnJabal", "604809427601719302"]
   ];
+  const OFFICER_NAMES = ROSTER.map((r) => r[0]);
+  const DEFAULT_PASSWORD = "123";
 
   const DEFAULT_OFFICERS = OFFICER_NAMES.map((name, index) => {
     const slot = index + 1;
@@ -58,6 +61,7 @@
       id: `officer-${slot}`,
       slot,
       name,
+      discordId: ROSTER[index][1],
       badge: `#${badgeNum}`,
       rank: defaultRank,
       status: "في الخدمة",
@@ -102,7 +106,7 @@
     { id: "hier-3", role: "Watch Commander", name: "MAKHDUR SHICHI", tier: "command" },
     { id: "hier-4", role: "Echo Leader", name: "Saad Hazza", tier: "leader" },
     { id: "hier-5", role: "Echo co-Leader", name: "JEHAD ASIRI", tier: "leader" },
-    { id: "hier-6", role: "Echo Management", name: "Faisal Aljhny", tier: "management" },
+    { id: "hier-6", role: "Echo Management", name: "Faisal Ajhny", tier: "management" },
     { id: "hier-7", role: "Echo Management", name: "Carlos Rivera", tier: "management" },
     { id: "hier-8", role: "Echo Management", name: "Jehad Basem", tier: "management" },
     { id: "hier-9", role: "Echo Management", name: "Ahmed Mansy", tier: "management" }
@@ -110,10 +114,22 @@
 
   const SESSION_KEY = "lspd_portal_session_v1";
 
-  const DEFAULT_ACCOUNTS = [
+  const STAFF_ACCOUNTS = [
     { id: "acc-1", username: "1.gl", password: "123456", role: "admin", note: "حساب الإدارة" },
     { id: "acc-2", username: "d9li", password: "123456", role: "member", note: "حساب عضو" }
   ];
+
+  // حساب لكل عسكري: اليوزر = رقم الديسكورد، والباسورد الافتراضي 123
+  const MEMBER_ACCOUNTS = ROSTER.map(([name, discordId], index) => ({
+    id: `acc-m-${index + 1}`,
+    username: discordId,
+    password: DEFAULT_PASSWORD,
+    role: "member",
+    note: name,
+    officerId: `officer-${index + 1}`
+  }));
+
+  const DEFAULT_ACCOUNTS = [...STAFF_ACCOUNTS, ...MEMBER_ACCOUNTS];
 
   const DEFAULT_RANKS = [
     "Cadet",
@@ -132,8 +148,52 @@
     return String(rank || "Officer I").split("|")[0].trim() || "Officer I";
   }
 
+  // كتابات قديمة للأسماء (تُصحَّح تلقائياً في البيانات المحفوظة)
+  const OLD_NAME_FIXES = {
+    "Faisal Aljhny": "Faisal Ajhny",
+    "Saud Alirshede": "Saud Alrshede",
+    "Thabit Bnjabal": "Thabit BnJabal"
+  };
+
+  // يضيف رقم الديسكورد وحسابات العساكر للبيانات المحفوظة مسبقاً (مرة واحدة فقط)
+  function migrateState(parsed) {
+    parsed.officers.forEach((o) => {
+      if (OLD_NAME_FIXES[o.name]) o.name = OLD_NAME_FIXES[o.name];
+    });
+    (parsed.hierarchy || []).forEach((h) => {
+      if (OLD_NAME_FIXES[h.name]) h.name = OLD_NAME_FIXES[h.name];
+    });
+    ROSTER.forEach(([, discordId], index) => {
+      const officer = parsed.officers.find((o) => o.id === `officer-${index + 1}`);
+      if (officer && !officer.discordId) officer.discordId = discordId;
+    });
+    parsed.accounts.forEach((a) => {
+      a.username = String(a.username);
+    });
+    // قسم عساكر الأسبوع والشهر (ساعات أسبوعية + تعديل شهري + الإعلانات المنشورة)
+    if (!parsed.weeklyHours || typeof parsed.weeklyHours !== "object") parsed.weeklyHours = {};
+    if (!parsed.monthlyHoursAdj || typeof parsed.monthlyHoursAdj !== "object") parsed.monthlyHoursAdj = {};
+    if (!parsed.hoursAwards || typeof parsed.hoursAwards !== "object") parsed.hoursAwards = {};
+    if (!Array.isArray(parsed.hoursAwards.history)) parsed.hoursAwards.history = [];
+    if (!("week" in parsed.hoursAwards)) parsed.hoursAwards.week = null;
+    if (!("month" in parsed.hoursAwards)) parsed.hoursAwards.month = null;
+    if (!parsed.memberAccountsSeeded) {
+      MEMBER_ACCOUNTS.forEach((acc) => {
+        const existing = parsed.accounts.find((a) => a.username === acc.username);
+        if (existing) {
+          if (!existing.officerId) existing.officerId = acc.officerId;
+        } else {
+          parsed.accounts.push({ ...acc });
+        }
+      });
+      parsed.memberAccountsSeeded = true;
+    }
+    return parsed;
+  }
+
   function createDefaultState() {
     return {
+      memberAccountsSeeded: true,
       officers: structuredClone(DEFAULT_OFFICERS),
       evaluations: structuredClone(DEFAULT_EVALUATIONS),
       officerOfMonth: structuredClone(DEFAULT_OFFICER_OF_MONTH),
@@ -142,7 +202,10 @@
       hierarchy: structuredClone(DEFAULT_HIERARCHY),
       promotionReqs: {},
       ranks: structuredClone(DEFAULT_RANKS),
-      accounts: structuredClone(DEFAULT_ACCOUNTS)
+      accounts: structuredClone(DEFAULT_ACCOUNTS),
+      weeklyHours: {},
+      monthlyHoursAdj: {},
+      hoursAwards: { week: null, month: null, history: [] }
     };
   }
 
@@ -181,8 +244,9 @@
       }
       if (!Array.isArray(parsed.accounts) || parsed.accounts.length === 0) {
         parsed.accounts = structuredClone(DEFAULT_ACCOUNTS);
+        parsed.memberAccountsSeeded = true;
       }
-      return parsed;
+      return migrateState(parsed);
     } catch {
       return createDefaultState();
     }
@@ -203,7 +267,7 @@
       const found = (state.accounts || []).find(
         (acc) => acc.username.toLowerCase() === String(saved?.username || "").toLowerCase()
       );
-      return found ? { id: found.id, username: found.username, role: found.role } : null;
+      return found ? sessionFromAccount(found) : null;
     } catch {
       return null;
     }
@@ -222,6 +286,23 @@
   function isAdmin() {
     return Boolean(currentUser && currentUser.role === "admin");
   }
+
+  function sessionFromAccount(acc) {
+    return { id: acc.id, username: acc.username, role: acc.role, officerId: acc.officerId || null };
+  }
+
+  // العسكري المرتبط بحساب المستخدم الحالي (إن وجد)
+  function getMyOfficer() {
+    if (!currentUser || !currentUser.officerId) return null;
+    return state.officers.find((o) => o.id === currentUser.officerId) || null;
+  }
+
+  // الصفحات العامة للزوار والصفحات المتاحة للأعضاء (بدون التقييم أو التحضير أو الترقية أو ملفات العساكر)
+  const PUBLIC_VIEWS = new Set(["welcome", "hierarchy", "topofficers", "login"]);
+  const MEMBER_VIEWS = new Set(["welcome", "profile", "hierarchy", "topofficers", "login"]);
+  let pendingAfterLoginView = null;
+  let profileOfficerId = null;
+  let profileTab = "overview";
 
   currentUser = loadSessionUser();
   let currentView = "welcome";
@@ -407,44 +488,48 @@
     return `${y}-${m}-${d} ${hh}:${mm}`;
   }
 
-  // Echo Splash Gate & Login Gate
+  // Echo Splash Gate & Login Section
   const echoGateEl = document.getElementById("echoIntroGate");
   const echoEnterBtn = document.getElementById("echoEnterBtn");
-  const loginGateEl = document.getElementById("loginGate");
   const loginFormEl = document.getElementById("loginForm");
   const loginErrorEl = document.getElementById("loginErrorMsg");
   const appShellEl = document.getElementById("appShell");
 
   function applyRoleUI() {
     const admin = isAdmin();
+    const loggedIn = Boolean(currentUser);
     document.body.classList.toggle("role-admin", admin);
     document.body.classList.toggle("role-member", !admin);
+    document.body.classList.toggle("is-guest", !loggedIn);
+    document.body.classList.toggle("is-logged-in", loggedIn);
 
-    document.getElementById("currentUserNameLabel").textContent = currentUser ? currentUser.username : "—";
+    const me = getMyOfficer();
+    document.body.classList.toggle("has-profile", Boolean(me));
+    document.getElementById("currentUserNameLabel").textContent = currentUser
+      ? me && !admin
+        ? me.name
+        : currentUser.username
+      : "—";
     const roleBadge = document.getElementById("currentUserRoleBadge");
     roleBadge.textContent = admin ? "إدارة" : "عضو";
     roleBadge.classList.toggle("is-admin", admin);
     document.getElementById("portalModeHint").textContent = admin
       ? "صلاحية الإدارة الكاملة (تعديل وإدارة الحسابات)"
-      : "وضع الأعضاء (عرض البيانات فقط بدون تعديل)";
+      : loggedIn
+        ? "وضع العرض للأعضاء"
+        : "وضع التصفح العام";
   }
 
   function unlockPortal(targetView = "welcome") {
     echoGateEl.classList.add("is-hidden");
-    loginGateEl.classList.add("is-hidden");
     appShellEl.classList.remove("is-locked");
     applyRoleUI();
     navigateTo(targetView);
   }
 
   function enterPortalFromEcho() {
-    echoGateEl.classList.add("is-hidden");
-    if (currentUser) {
-      unlockPortal("welcome");
-    } else {
-      loginGateEl.classList.remove("is-hidden");
-      setTimeout(() => document.getElementById("loginUsernameInput").focus(), 40);
-    }
+    // دخول مباشر للموقع بدون فرض تسجيل دخول؛ التسجيل مطلوب فقط للبيانات الخاصة مثل الملف الشخصي أو الإدارة
+    unlockPortal("welcome");
   }
 
   echoEnterBtn.addEventListener("click", enterPortalFromEcho);
@@ -471,9 +556,21 @@
 
     loginErrorEl.style.display = "none";
     document.getElementById("loginPasswordInput").value = "";
-    saveSessionUser({ id: matched.id, username: matched.username, role: matched.role });
-    unlockPortal("welcome");
-    showToast(`أهلاً بك ${matched.username} (${matched.role === "admin" ? "إدارة" : "عضو"})`);
+    saveSessionUser(sessionFromAccount(matched));
+    profileTab = "overview";
+    applyRoleUI();
+
+    let nextView = "welcome";
+    if (matched.role === "admin") {
+      nextView = pendingAfterLoginView === "profile" && matched.officerId ? "profile" : "welcome";
+    } else if (pendingAfterLoginView === "profile" || matched.officerId) {
+      nextView = "profile";
+    }
+    pendingAfterLoginView = null;
+    unlockPortal(nextView);
+    renderAll();
+    const greetName = matched.role === "admin" ? matched.username : matched.note || matched.username;
+    showToast(`أهلاً بك ${greetName} (${matched.role === "admin" ? "إدارة" : "عضو"})`);
   });
 
   // Mobile sidebar helpers
@@ -498,9 +595,39 @@
 
   // Navigation
   function navigateTo(view, officerId = null) {
+    if (!currentUser) {
+      if (view === "profile") {
+        pendingAfterLoginView = "profile";
+        view = "login";
+      } else if (!PUBLIC_VIEWS.has(view)) {
+        view = "welcome";
+      }
+      officerId = null;
+    } else if (!isAdmin()) {
+      if (view === "login") {
+        view = getMyOfficer() ? "profile" : "welcome";
+      } else if (!MEMBER_VIEWS.has(view)) {
+        view = "welcome";
+      }
+      officerId = null;
+    } else if (view === "login") {
+      view = "welcome";
+    }
+
+    if (view !== "login") {
+      pendingAfterLoginView = null;
+    }
+
+    if (view === "profile") {
+      profileOfficerId = isAdmin()
+        ? officerId || (getMyOfficer() && getMyOfficer().id) || activeOfficerId
+        : (currentUser?.officerId || null);
+    }
     currentView = view;
     document.querySelectorAll(".rail-btn[data-jump-view]").forEach((l) => {
-      l.classList.toggle("active", l.getAttribute("data-jump-view") === view);
+      const btnView = l.getAttribute("data-jump-view");
+      const isProfileRedirect = view === "login" && pendingAfterLoginView === "profile" && btnView === "profile";
+      l.classList.toggle("active", btnView === view || isProfileRedirect);
     });
     if (officerId) {
       activeOfficerId = officerId;
@@ -513,6 +640,20 @@
     if (view === "welcome") {
       document.getElementById("view-welcome").classList.add("active");
       renderWelcomeView();
+    } else if (view === "login") {
+      document.getElementById("view-login").classList.add("active");
+      if (loginErrorEl) loginErrorEl.style.display = "none";
+      const subEl = document.getElementById("loginSectionSub");
+      if (subEl) {
+        subEl.textContent =
+          pendingAfterLoginView === "profile"
+            ? "سجّل دخولك الآن لعرض ملفك الشخصي وبياناتك الخاصة"
+            : "سجّل دخولك للوصول إلى ملفك الشخصي وبياناتك الخاصة، أو للدخول كإدارة";
+      }
+      setTimeout(() => document.getElementById("loginUsernameInput")?.focus(), 40);
+    } else if (view === "profile") {
+      document.getElementById("view-profile").classList.add("active");
+      renderProfileView();
     } else if (view === "officer") {
       document.getElementById("view-officer").classList.add("active");
       renderOfficerView();
@@ -528,6 +669,9 @@
     } else if (view === "promotions") {
       document.getElementById("view-promotions").classList.add("active");
       renderPromotionsView();
+    } else if (view === "topofficers") {
+      document.getElementById("view-topofficers").classList.add("active");
+      renderTopOfficersView();
     } else if (view === "admin") {
       if (!isAdmin()) {
         openAdminSwitchModal();
@@ -546,6 +690,7 @@
   function renderSidebar() {
     const officersNavList = document.getElementById("officersNavList");
     officersNavList.innerHTML = "";
+    if (!isAdmin()) return; // الأعضاء لا يرون قائمة الزملاء إطلاقاً
     document.getElementById("sidebarOfficersCount").textContent = String(state.officers.length);
 
     const query = sidebarSearchQuery.trim().toLowerCase();
@@ -581,6 +726,7 @@
     document.getElementById("nav-attendance").classList.toggle("active", currentView === "attendance");
     document.getElementById("nav-hierarchy").classList.toggle("active", currentView === "hierarchy");
     document.getElementById("nav-promotions").classList.toggle("active", currentView === "promotions");
+    document.getElementById("nav-topofficers")?.classList.toggle("active", currentView === "topofficers");
     document.getElementById("totalEvalCountBadge").textContent = String(state.evaluations.length);
     document.getElementById("totalAttendanceBadge").textContent = String(state.attendanceSessions.length);
     document.getElementById("hierarchyCountBadge").textContent = String((state.hierarchy || []).length);
@@ -619,17 +765,23 @@
 
     filtered.forEach((officer) => {
       const avg = getOfficerAverage(officer.id);
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "preview-officer-card";
+      const adminMode = isAdmin();
+      const card = document.createElement(adminMode ? "button" : "div");
+      if (adminMode) card.type = "button";
+      card.className = `preview-officer-card${adminMode ? "" : " is-readonly"}`;
+      const metaLine = adminMode
+        ? `${escapeHtml(officer.badge)} • ${avg !== null ? `تقييم ${avg.toFixed(1)}/5` : escapeHtml(officer.status)}`
+        : `${escapeHtml(officer.badge)} • ${escapeHtml(officer.rank)} • ${escapeHtml(officer.status)}`;
       card.innerHTML = `
         <div class="preview-avatar">${escapeHtml(getInitials(officer.name))}</div>
         <div class="preview-info">
           <div class="preview-name">${escapeHtml(officer.name)}</div>
-          <div class="preview-meta">${escapeHtml(officer.badge)} • ${avg !== null ? `تقييم ${avg.toFixed(1)}/5` : escapeHtml(officer.status)}</div>
+          <div class="preview-meta">${metaLine}</div>
         </div>
       `;
-      card.addEventListener("click", () => navigateTo("officer", officer.id));
+      if (adminMode) {
+        card.addEventListener("click", () => navigateTo("officer", officer.id));
+      }
       grid.appendChild(card);
     });
   }
@@ -897,7 +1049,7 @@
             ${ootm.reason ? `<p class="ootm-reason">${escapeHtml(ootm.reason)}</p>` : ""}
           </div>
         </div>
-        <button type="button" class="btn btn-outline btn-xs" id="openOotmProfileBtn">عرض ملفه ←</button>
+        <button type="button" class="btn btn-outline btn-xs admin-only" id="openOotmProfileBtn">عرض ملفه ←</button>
       `;
 
       document.getElementById("openOotmProfileBtn").addEventListener("click", () => {
@@ -1039,7 +1191,11 @@
         </div>
         ${promoReady ? `<div><span class="promo-ready-pill"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> مؤهل للترقية</span></div>` : ""}
       `;
-      card.addEventListener("click", () => navigateTo("officer", item.officer.id));
+      if (isAdmin()) {
+        card.addEventListener("click", () => navigateTo("officer", item.officer.id));
+      } else {
+        card.style.cursor = "default";
+      }
       podiumEl.appendChild(card);
     });
   }
@@ -1073,7 +1229,7 @@
         </div>
         <div class="summary-bottom">
           <span>عدد التقييمات: ${evals.length}</span>
-          <button type="button" class="link-btn">فتح المكان ←</button>
+          <button type="button" class="link-btn admin-only">فتح المكان ←</button>
         </div>
       `;
       card.querySelector(".link-btn").addEventListener("click", () => navigateTo("officer", officer.id));
@@ -1367,7 +1523,7 @@
         </div>
         <div class="hierarchy-actions">
           ${
-            matchedOfficer
+            matchedOfficer && isAdmin()
               ? `<button type="button" class="btn btn-outline btn-xs" data-open-hier-officer="${escapeHtml(matchedOfficer.id)}">فتح الملف</button>`
               : ""
           }
@@ -1640,8 +1796,25 @@
   function renderAdminView() {
     if (!isAdmin()) return;
     const listEl = document.getElementById("adminAccountsList");
-    const accounts = state.accounts || [];
-    document.getElementById("accountsCountTag").textContent = `${accounts.length} حساب`;
+    const allAccounts = state.accounts || [];
+    const aq = (document.getElementById("accountsSearchInput").value || "").trim().toLowerCase();
+    const officerOf = (acc) => state.officers.find((o) => o.id === acc.officerId);
+    const accounts = aq
+      ? allAccounts.filter(
+          (a) =>
+            a.username.toLowerCase().includes(aq) ||
+            String(a.note || "").toLowerCase().includes(aq) ||
+            (officerOf(a) && officerOf(a).name.toLowerCase().includes(aq))
+        )
+      : allAccounts;
+    document.getElementById("accountsCountTag").textContent = `${allAccounts.length} حساب`;
+
+    const linkSel = document.getElementById("newAccOfficer");
+    if (linkSel && linkSel.options.length !== state.officers.length + 1) {
+      linkSel.innerHTML =
+        `<option value="">بدون ربط</option>` +
+        state.officers.map((o) => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.name)}</option>`).join("");
+    }
 
     if (accounts.length === 0) {
       listEl.innerHTML = `<div class="empty-state">لا توجد حسابات مسجلة.</div>`;
@@ -1657,7 +1830,7 @@
         <div class="account-card-head">
           <div>
             <strong dir="ltr" style="color:#fff;">${escapeHtml(acc.username)}</strong>
-            ${acc.note ? `<span class="eval-meta" style="display:inline;margin-inline-start:8px;">(${escapeHtml(acc.note)})</span>` : ""}
+            ${officerOf(acc) ? `<span class="eval-meta" style="display:inline;margin-inline-start:8px;" dir="ltr">(${escapeHtml(officerOf(acc).name)})</span>` : acc.note ? `<span class="eval-meta" style="display:inline;margin-inline-start:8px;">(${escapeHtml(acc.note)})</span>` : ""}
           </div>
           <span class="topbar-role-badge${acc.role === "admin" ? " is-admin" : ""}">
             ${acc.role === "admin" ? "إدارة" : "عضو"}
@@ -1669,7 +1842,12 @@
             <option value="member"${acc.role === "member" ? " selected" : ""}>عضو (عرض فقط)</option>
             <option value="admin"${acc.role === "admin" ? " selected" : ""}>إدارة (تحكم كامل)</option>
           </select>
+          <select class="promo-select" data-acc-officer dir="ltr" aria-label="ربط بملف عسكري">
+            <option value="">بدون ربط</option>
+            ${state.officers.map((o) => `<option value="${escapeHtml(o.id)}"${acc.officerId === o.id ? " selected" : ""}>${escapeHtml(o.name)}</option>`).join("")}
+          </select>
           <div class="quick-att-btns">
+            <button type="button" class="btn btn-outline btn-xs" data-acc-reset title="إرجاع كلمة المرور إلى 123">تصفير 123</button>
             <button type="button" class="btn btn-outline btn-xs" data-acc-save>حفظ</button>
             <button type="button" class="delete-eval-btn" data-acc-delete ${isSelf ? "disabled title='لا يمكنك حذف حسابك الحالي'" : ""}>حذف</button>
           </div>
@@ -1678,6 +1856,14 @@
 
       const passInput = card.querySelector("[data-acc-pass]");
       const roleSelect = card.querySelector("[data-acc-role]");
+      const officerSelect = card.querySelector("[data-acc-officer]");
+
+      card.querySelector("[data-acc-reset]").addEventListener("click", () => {
+        acc.password = DEFAULT_PASSWORD;
+        saveState();
+        renderAdminView();
+        showToast(`تم تصفير كلمة مرور ${acc.username} إلى ${DEFAULT_PASSWORD}.`);
+      });
 
       card.querySelector("[data-acc-save]").addEventListener("click", () => {
         const newPass = passInput.value;
@@ -1694,8 +1880,9 @@
         }
         acc.password = newPass;
         acc.role = newRole;
+        acc.officerId = officerSelect.value || null;
         if (isSelf) {
-          saveSessionUser({ id: acc.id, username: acc.username, role: acc.role });
+          saveSessionUser(sessionFromAccount(acc));
           applyRoleUI();
         }
         saveState();
@@ -1720,10 +1907,1043 @@
     });
   }
 
+  // ==========================================================
+  // صفحة البروفايل الشخصي (يرى العضو بياناته فقط)
+  // ==========================================================
+  const PROFILE_TABS = [
+    { key: "overview", label: "نظرة عامة", icon: "fa-compass" },
+    { key: "attendance", label: "الحضور", icon: "fa-clipboard-check" },
+    { key: "account", label: "حسابي", icon: "fa-user-gear" }
+  ];
+
+  const ATT_LABELS = {
+    present: { text: "حضر", cls: "att-pill-yes" },
+    absent: { text: "لم يحضر", cls: "att-pill-no" },
+    excused: { text: "بعذر", cls: "att-pill-excused" }
+  };
+
+  function isDefaultNotes(officer) {
+    const n = String(officer.notes || "").trim();
+    return !n || (n.startsWith("سجل وملاحظات العسكري") && n.endsWith("يمكنك تعديل هذه المساحة وحفظها."));
+  }
+
+  function profileRing(avg) {
+    const C = 2 * Math.PI * 42;
+    const pct = avg === null ? 0 : Math.max(0, Math.min(1, avg / 5));
+    return `
+      <div class="pf-ring" role="img" aria-label="متوسط التقييم">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="pf-ring-bg" cx="50" cy="50" r="42"></circle>
+          <circle class="pf-ring-fg" cx="50" cy="50" r="42" stroke-dasharray="${(pct * C).toFixed(1)} ${C.toFixed(1)}"></circle>
+        </svg>
+        <div class="pf-ring-text"><strong>${avg === null ? "—" : avg.toFixed(1)}</strong><span>من 5</span></div>
+      </div>`;
+  }
+
+  function profileCriteriaBars(evals) {
+    if (evals.length === 0) return `<div class="empty-state">لا توجد تقييمات بعد.</div>`;
+    return CRITERIA.map((crit) => {
+      const critAvg = evals.reduce((acc, ev) => acc + Number(ev.scores?.[crit.key] || 0), 0) / evals.length;
+      const pct = Math.min(100, Math.max(0, (critAvg / 5) * 100));
+      return `
+        <div class="breakdown-item">
+          <div class="breakdown-top"><span>${escapeHtml(crit.label)}</span><strong>${critAvg.toFixed(1)} / 5</strong></div>
+          <div class="breakdown-track"><div class="breakdown-fill" style="width:${pct}%"></div></div>
+        </div>`;
+    }).join("");
+  }
+
+  function profileEvalCard(ev) {
+    const avg = calcEvalAvg(ev.scores);
+    const hours = Number(ev.hours || 0);
+    return `
+      <article class="pf-item">
+        <header class="pf-item-head">
+          <div>
+            <strong>${escapeHtml(ev.tag)}</strong>
+            <span class="pf-item-meta">المُقيِّم: ${escapeHtml(ev.evaluator)} • ${escapeHtml(ev.createdAt)}</span>
+          </div>
+          <div class="eval-badges">
+            ${hours > 0 ? `<span class="att-pill att-pill-hours"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> +${escapeHtml(formatHours(hours))} س</span>` : ""}
+            <span class="eval-score-pill"><i class="fa-solid fa-star" aria-hidden="true"></i> ${avg.toFixed(1)}</span>
+          </div>
+        </header>
+        <p class="pf-item-text">${escapeHtml(ev.comment)}</p>
+        <div class="pf-score-chips">
+          ${CRITERIA.map((c) => `<span class="pf-chip">${escapeHtml(c.label)} <b>${Number(ev.scores?.[c.key] || 0)}</b></span>`).join("")}
+        </div>
+      </article>`;
+  }
+
+  function profileTabOverview(ctx) {
+    const { officer, evals, req, nextRank } = ctx;
+    const ranks = getRanksList();
+    const curIdx = ranks.indexOf(officer.rank);
+    const ladder = ranks
+      .map((r, i) => {
+        const cls = i < curIdx ? "done" : i === curIdx ? "current" : nextRank === r ? "next" : "";
+        return `<li class="pf-rank ${cls}" dir="ltr"><span class="pf-rank-dot"></span><span>${escapeHtml(r)}</span></li>`;
+      })
+      .join("");
+
+    const needed = parseFloat(String(req.requiredHours || "").replace(",", "."));
+    const hasNeeded = Number.isFinite(needed) && needed > 0;
+    const hoursPct = hasNeeded ? Math.min(100, Math.round((ctx.hours / needed) * 100)) : 0;
+    const rows = [
+      ["الترقية إلى", req.targetRank ? `<span dir="ltr">${escapeHtml(req.targetRank)}</span>` : ""],
+      ["الساعات المطلوبة", escapeHtml(req.requiredHours)],
+      ["الونقات", escapeHtml(req.exam)],
+      ["المهام / التقارير", escapeHtml(req.tasks)],
+      ["ملاحظات", escapeHtml(req.notes)]
+    ]
+      .filter(([, v]) => v)
+      .map(([k, v]) => `<div class="pf-kv"><span>${k}</span><strong>${v}</strong></div>`)
+      .join("");
+
+    return `
+      <div class="pf-grid">
+        <section class="pf-card pf-span-2">
+          <h3 class="pf-card-title"><i class="fa-solid fa-stairs" aria-hidden="true"></i> مسيرتك في الرتب</h3>
+          <ol class="pf-ladder">${ladder}</ol>
+        </section>
+
+        <section class="pf-card pf-span-2">
+          <h3 class="pf-card-title"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> متطلبات ترقيتك</h3>
+          ${
+            nextRank
+              ? `<div class="pf-promo-state ${req.status === "ready" ? "is-ready" : ""}">
+                   <i class="fa-solid ${req.status === "ready" ? "fa-circle-check" : "fa-hourglass-half"}" aria-hidden="true"></i>
+                   ${req.status === "ready" ? "جاهز للترقية" : "قيد الإكمال"}
+                 </div>
+                 ${
+                   hasNeeded
+                     ? `<div class="breakdown-item">
+                          <div class="breakdown-top"><span>ساعاتك مقابل المطلوب</span><strong>${formatHours(ctx.hours)} / ${formatHours(needed)}</strong></div>
+                          <div class="breakdown-track"><div class="breakdown-fill" style="width:${hoursPct}%"></div></div>
+                        </div>`
+                     : ""
+                 }
+                 ${rows || `<div class="empty-state">لم تحدد الإدارة متطلبات بعد.</div>`}`
+              : `<div class="empty-state">أنت في أعلى رتبة متاحة.</div>`
+          }
+        </section>
+
+        ${
+          isDefaultNotes(officer)
+            ? ""
+            : `<section class="pf-card pf-span-2">
+                 <h3 class="pf-card-title"><i class="fa-solid fa-note-sticky" aria-hidden="true"></i> سجلك وملاحظات الإدارة</h3>
+                 <p class="pf-notes">${escapeHtml(officer.notes)}</p>
+               </section>`
+        }
+      </div>`;
+  }
+
+  function profileTabEvals(ctx) {
+    const { evals } = ctx;
+    return `
+      <div class="pf-grid">
+        <section class="pf-card">
+          <h3 class="pf-card-title"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> متوسطاتك حسب المعيار</h3>
+          <div class="criteria-breakdown">${profileCriteriaBars(evals)}</div>
+        </section>
+        <section class="pf-card pf-span-2">
+          <h3 class="pf-card-title"><i class="fa-solid fa-star" aria-hidden="true"></i> سجل تقييماتك (${evals.length})</h3>
+          <div class="pf-list">
+            ${
+              evals.length === 0
+                ? `<div class="empty-state">لا توجد تقييمات مسجلة لك حتى الآن.</div>`
+                : evals.slice().reverse().map(profileEvalCard).join("")
+            }
+          </div>
+        </section>
+      </div>`;
+  }
+
+  function profileTabAttendance(ctx) {
+    const { officer, att } = ctx;
+    const total = att.present + att.absent + att.excused;
+    const a = total ? (att.present / total) * 100 : 0;
+    const b = total ? a + (att.absent / total) * 100 : 0;
+    const donut = total
+      ? `conic-gradient(var(--success) 0 ${a}%, var(--danger) ${a}% ${b}%, var(--warning) ${b}% 100%)`
+      : "conic-gradient(rgba(var(--ov-rgb), .12) 0 100%)";
+    const mine = state.attendanceSessions
+      .filter((s) => s.records && s.records[officer.id])
+      .slice()
+      .reverse();
+
+    return `
+      <div class="pf-grid">
+        <section class="pf-card">
+          <h3 class="pf-card-title"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> ملخص حضورك</h3>
+          <div class="pf-donut-wrap">
+            <div class="pf-donut" style="background:${donut}">
+              <div class="pf-donut-hole"><strong>${att.rate === null ? "—" : att.rate + "%"}</strong><span>نسبة الحضور</span></div>
+            </div>
+            <div class="pf-legend">
+              <span><i class="pf-dot ok"></i> حضر <b>${att.present}</b></span>
+              <span><i class="pf-dot bad"></i> لم يحضر <b>${att.absent}</b></span>
+              <span><i class="pf-dot warn"></i> بعذر <b>${att.excused}</b></span>
+              <span><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> ساعاتك <b>${formatHours(ctx.hours)}</b></span>
+            </div>
+          </div>
+        </section>
+        <section class="pf-card pf-span-2">
+          <h3 class="pf-card-title"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> جلساتك (${mine.length})</h3>
+          <div class="pf-list">
+            ${
+              mine.length === 0
+                ? `<div class="empty-state">لا توجد جلسات تحضير مسجلة لك بعد.</div>`
+                : mine
+                    .map((sess) => {
+                      const st = ATT_LABELS[sess.records[officer.id]] || ATT_LABELS.absent;
+                      const reason = sess.records[officer.id] === "excused" ? sess.reasons?.[officer.id] : "";
+                      return `
+                        <article class="pf-item pf-item-row">
+                          <div>
+                            <strong>${escapeHtml(sess.shift)}</strong>
+                            <span class="pf-item-meta">${escapeHtml(sess.date)} • المسؤول: ${escapeHtml(sess.recorder)}</span>
+                            ${reason ? `<span class="pf-item-meta">العذر: ${escapeHtml(reason)}</span>` : ""}
+                          </div>
+                          <span class="att-pill ${st.cls}">${st.text}</span>
+                        </article>`;
+                    })
+                    .join("")
+            }
+          </div>
+        </section>
+      </div>`;
+  }
+
+  function profileTabRecords(ctx) {
+    const { records } = ctx;
+    return `
+      <section class="pf-card">
+        <h3 class="pf-card-title"><i class="fa-solid fa-award" aria-hidden="true"></i> الأوسمة والتنبيهات (${records.length})</h3>
+        <div class="pf-list">
+          ${
+            records.length === 0
+              ? `<div class="empty-state">لا توجد أوسمة أو تنبيهات مسجلة لك.</div>`
+              : records
+                  .slice()
+                  .reverse()
+                  .map((rec) => {
+                    const good = rec.type === "commendation";
+                    return `
+                      <article class="pf-item pf-record ${good ? "good" : "warn"}">
+                        <header class="pf-item-head">
+                          <strong><i class="fa-solid ${good ? "fa-award" : "fa-triangle-exclamation"}" aria-hidden="true"></i> ${good ? "وسام / تكريم" : "تنبيه إداري"}</strong>
+                          <span class="pf-item-meta">${escapeHtml(rec.createdAt)}</span>
+                        </header>
+                        <p class="pf-item-text">${escapeHtml(rec.note)}</p>
+                      </article>`;
+                  })
+                  .join("")
+          }
+        </div>
+      </section>`;
+  }
+
+  function profileTabAccount(ctx) {
+    const { officer, isSelf } = ctx;
+    return `
+      <div class="pf-grid">
+        <section class="pf-card">
+          <h3 class="pf-card-title"><i class="fa-solid fa-id-badge" aria-hidden="true"></i> بيانات الحساب</h3>
+          <div class="pf-kv"><span>الاسم</span><strong dir="ltr">${escapeHtml(officer.name)}</strong></div>
+          <div class="pf-kv"><span>اسم المستخدم (رقم الديسكورد)</span><strong dir="ltr">${escapeHtml(officer.discordId || "—")}</strong></div>
+          <div class="pf-kv"><span>الرقم الوظيفي</span><strong dir="ltr">${escapeHtml(officer.badge)}</strong></div>
+          <div class="pf-kv"><span>الصلاحية</span><strong>${isSelf && isAdmin() ? "إدارة" : "عضو"}</strong></div>
+        </section>
+        ${
+          isSelf
+            ? `<section class="pf-card">
+                 <h3 class="pf-card-title"><i class="fa-solid fa-key" aria-hidden="true"></i> تغيير كلمة المرور</h3>
+                 <form id="changePassForm" class="styled-form" autocomplete="off">
+                   <div class="form-group">
+                     <label for="cpOld">كلمة المرور الحالية</label>
+                     <input type="password" id="cpOld" dir="ltr" autocomplete="current-password" required />
+                   </div>
+                   <div class="form-group">
+                     <label for="cpNew">كلمة المرور الجديدة</label>
+                     <input type="password" id="cpNew" dir="ltr" autocomplete="new-password" minlength="4" required />
+                   </div>
+                   <div class="form-group">
+                     <label for="cpNew2">تأكيد كلمة المرور الجديدة</label>
+                     <input type="password" id="cpNew2" dir="ltr" autocomplete="new-password" minlength="4" required />
+                   </div>
+                   <div id="cpError" class="login-error" style="display:none;"></div>
+                   <button type="submit" class="btn btn-primary btn-full">حفظ كلمة المرور</button>
+                 </form>
+               </section>`
+            : ""
+        }
+      </div>`;
+  }
+
+  function renderProfileView() {
+    const root = document.getElementById("profileRoot");
+    if (!root) return;
+    const officer = state.officers.find((o) => o.id === profileOfficerId);
+
+    if (!officer) {
+      root.innerHTML = `
+        <section class="pf-card pf-empty">
+          <i class="fa-solid fa-user-slash" aria-hidden="true"></i>
+          <h3>حسابك غير مربوط بملف عسكري</h3>
+          <p>تواصل مع الإدارة لربط حسابك بملفك الشخصي.</p>
+        </section>`;
+      return;
+    }
+
+    const isSelf = Boolean(currentUser && currentUser.officerId === officer.id);
+    const evals = getOfficerEvaluations(officer.id);
+    const avg = getOfficerAverage(officer.id);
+    const att = getOfficerAttendanceStats(officer.id);
+    const hours = getOfficerTotalHours(officer.id);
+    const records = state.officerRecords.filter((r) => r.officerId === officer.id);
+    const commends = records.filter((r) => r.type === "commendation").length;
+    const warns = records.filter((r) => r.type === "warning").length;
+    const req = getOfficerPromoReq(officer);
+    const nextRank = getNextRank(officer.rank);
+    const promoReady = isOfficerPromotionReady(officer.id) && Boolean(nextRank);
+    const hier = (state.hierarchy || []).find(
+      (h) => h.name.trim().toLowerCase() === officer.name.trim().toLowerCase()
+    );
+    const isOotm = state.officerOfMonth && state.officerOfMonth.officerId === officer.id;
+    const statusCls =
+      officer.status === "خارج الخدمة" || officer.status === "إجازة"
+        ? "off-duty"
+        : officer.status === "مهمة ميدانية"
+          ? "field-duty"
+          : "";
+
+    const ctx = { officer, evals, avg, att, hours, records, req, nextRank, isSelf };
+    const tabBodies = {
+      overview: profileTabOverview,
+      attendance: profileTabAttendance,
+      account: profileTabAccount
+    };
+    if (!tabBodies[profileTab]) profileTab = "overview";
+
+    const stats = [
+      { icon: "fa-stopwatch", label: "إجمالي الساعات", value: formatHours(hours) },
+      { icon: "fa-clipboard-check", label: "نسبة الحضور", value: att.rate === null ? "—" : `${att.rate}%` },
+      { icon: "fa-calendar-check", label: "مرات الحضور", value: String(att.present) }
+    ]
+      .map(
+        (t) => `
+        <div class="pf-stat">
+          <i class="fa-solid ${t.icon}" aria-hidden="true"></i>
+          <strong>${escapeHtml(t.value)}</strong>
+          <span>${t.label}</span>
+        </div>`
+      )
+      .join("");
+
+    root.innerHTML = `
+      ${
+        !isSelf && isAdmin()
+          ? `<div class="pf-preview-banner">
+               <span><i class="fa-solid fa-eye" aria-hidden="true"></i> معاينة: هذا ما يراه ${escapeHtml(officer.name)} في بروفايله</span>
+               <button type="button" class="btn btn-outline btn-xs" data-profile-back>رجوع لملف الإدارة ←</button>
+             </div>`
+          : ""
+      }
+      <header class="pf-hero">
+        <div class="pf-hero-glow" aria-hidden="true"></div>
+        <div class="pf-avatar ${statusCls}"><span>${escapeHtml(getInitials(officer.name))}</span></div>
+        <div class="pf-identity">
+          <span class="pf-kicker">LOS SANTOS POLICE DEPARTMENT</span>
+          <h2 class="pf-name" dir="ltr">${escapeHtml(officer.name)}</h2>
+          <div class="pf-chips">
+            <span class="meta-chip" dir="ltr">${escapeHtml(officer.rank)}</span>
+            <span class="status-chip ${statusCls}">${escapeHtml(officer.status)}</span>
+            <span class="badge-pill">${escapeHtml(officer.badge)}</span>
+            ${officer.unit ? `<span class="meta-chip">${escapeHtml(officer.unit)}</span>` : ""}
+            ${hier ? `<span class="meta-chip pf-chip-gold" dir="ltr"><i class="fa-solid fa-medal" aria-hidden="true"></i> ${escapeHtml(hier.role)}</span>` : ""}
+            ${isOotm ? `<span class="meta-chip pf-chip-gold"><i class="fa-solid fa-trophy" aria-hidden="true"></i> عسكري الشهر</span>` : ""}
+            ${promoReady ? `<span class="promo-ready-pill"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> مؤهل للترقية</span>` : ""}
+          </div>
+          ${
+            officer.discordId
+              ? `<button type="button" class="pf-discord" data-copy-id="${escapeHtml(officer.discordId)}" title="نسخ">
+                   <i class="fa-brands fa-discord" aria-hidden="true"></i>
+                   <span dir="ltr">${escapeHtml(officer.discordId)}</span>
+                   <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                 </button>`
+              : ""
+          }
+        </div>
+      </header>
+
+      <div class="pf-stats">${stats}</div>
+
+      <nav class="pf-tabs" role="tablist" aria-label="أقسام البروفايل">
+        ${PROFILE_TABS.filter((t) => t.key !== "account" || isSelf || isAdmin())
+          .map(
+            (t) => `
+          <button type="button" role="tab" class="pf-tab${t.key === profileTab ? " active" : ""}" aria-selected="${t.key === profileTab}" data-profile-tab="${t.key}">
+            <i class="fa-solid ${t.icon}" aria-hidden="true"></i><span>${t.label}</span>
+          </button>`
+          )
+          .join("")}
+        <button type="button" class="pf-tab pf-tab-print" data-profile-print title="طباعة أو حفظ PDF">
+          <i class="fa-solid fa-print" aria-hidden="true"></i><span>طباعة</span>
+        </button>
+      </nav>
+
+      <div class="pf-body" role="tabpanel">${tabBodies[profileTab](ctx)}</div>
+    `;
+  }
+
+  (function bindProfileEvents() {
+    const root = document.getElementById("profileRoot");
+    if (!root) return;
+
+    root.addEventListener("click", (e) => {
+      const tabBtn = e.target.closest("[data-profile-tab]");
+      if (tabBtn) {
+        profileTab = tabBtn.getAttribute("data-profile-tab");
+        renderProfileView();
+        return;
+      }
+      if (e.target.closest("[data-profile-print]")) {
+        window.print();
+        return;
+      }
+      if (e.target.closest("[data-profile-back]")) {
+        navigateTo("officer", profileOfficerId);
+        return;
+      }
+      const copyBtn = e.target.closest("[data-copy-id]");
+      if (copyBtn) {
+        copyTextWithFallback(copyBtn.getAttribute("data-copy-id")).then(() => showToast("تم نسخ الرقم."));
+      }
+    });
+
+    root.addEventListener("submit", (e) => {
+      if (e.target.id !== "changePassForm") return;
+      e.preventDefault();
+      const errEl = document.getElementById("cpError");
+      const fail = (msg) => {
+        errEl.textContent = msg;
+        errEl.style.display = "block";
+      };
+      const acc = currentUser && state.accounts.find((a) => a.id === currentUser.id);
+      if (!acc || !currentUser.officerId) return;
+      const oldP = document.getElementById("cpOld").value;
+      const newP = document.getElementById("cpNew").value;
+      const newP2 = document.getElementById("cpNew2").value;
+      if (acc.password !== oldP) return fail("كلمة المرور الحالية غير صحيحة.");
+      if (newP.length < 4) return fail("كلمة المرور الجديدة قصيرة (4 أحرف على الأقل).");
+      if (newP !== newP2) return fail("تأكيد كلمة المرور غير مطابق.");
+      if (newP === oldP) return fail("اختر كلمة مرور مختلفة عن الحالية.");
+      acc.password = newP;
+      saveState();
+      showToast("تم تغيير كلمة المرور بنجاح.");
+      renderProfileView();
+    });
+  })();
+
+  // ==========================================================
+  // عساكر الأسبوع والشهر (Top Officers by Hours)
+  // الإدارة تعبّي ساعات كل عسكري لكل أسبوع، والموقع يحسب الترتيب
+  // للأسبوع وللشهر، ثم الإدارة تقرر تنشر عسكري الأسبوع أو الشهر.
+  // ==========================================================
+  const WEEK_START_DAY = 0; // 0 = الأحد (غيّرها لـ 6 لو الأسبوع يبدأ السبت)
+  const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+
+  function toIsoDate(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function parseIsoDate(key) {
+    const [y, m, d] = String(key).split("-").map(Number);
+    return new Date(y, (m || 1) - 1, d || 1);
+  }
+  function getWeekStartKey(date) {
+    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const diff = (d.getDay() - WEEK_START_DAY + 7) % 7;
+    d.setDate(d.getDate() - diff);
+    return toIsoDate(d);
+  }
+  function shiftWeek(key, delta) {
+    const d = parseIsoDate(key);
+    d.setDate(d.getDate() + delta * 7);
+    return toIsoDate(d);
+  }
+  function shiftMonth(key, delta) {
+    const [y, m] = key.split("-").map(Number);
+    const d = new Date(y, m - 1 + delta, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  }
+  function weekLabel(key) {
+    const s = parseIsoDate(key);
+    const e = parseIsoDate(key);
+    e.setDate(e.getDate() + 6);
+    const f = (d) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+    return `${f(s)} – ${f(e)}/${e.getFullYear()}`;
+  }
+  function monthLabel(key) {
+    const [y, m] = key.split("-").map(Number);
+    return `${AR_MONTHS[m - 1]} ${y}`;
+  }
+  function getWeekHours(weekKey, officerId) {
+    return Number(state.weeklyHours?.[weekKey]?.[officerId] || 0);
+  }
+  // الشهر = مجموع الأسابيع اللي يبدأ تاريخها داخل هذا الشهر + أي تعديل شهري مباشر
+  function getMonthWeekKeys(monthKey) {
+    return Object.keys(state.weeklyHours || {}).filter((k) => k.startsWith(monthKey + "-"));
+  }
+  function getMonthWeeksSum(monthKey, officerId) {
+    return getMonthWeekKeys(monthKey).reduce((acc, wk) => acc + getWeekHours(wk, officerId), 0);
+  }
+  function getMonthHours(monthKey, officerId) {
+    const sum = getMonthWeeksSum(monthKey, officerId);
+    const adj = Number(state.monthlyHoursAdj?.[monthKey]?.[officerId] || 0);
+    return Math.max(0, Math.round((sum + adj) * 2) / 2);
+  }
+  function buildHoursRanking(kind, key) {
+    return state.officers
+      .map((o) => ({
+        officerId: o.id,
+        hours: kind === "week" ? getWeekHours(key, o.id) : getMonthHours(key, o.id)
+      }))
+      .sort((a, b) => {
+        if (b.hours !== a.hours) return b.hours - a.hours;
+        const na = state.officers.find((o) => o.id === a.officerId)?.name || "";
+        const nb = state.officers.find((o) => o.id === b.officerId)?.name || "";
+        return na.localeCompare(nb);
+      });
+  }
+
+  let toWeekKey = getWeekStartKey(new Date());
+  let toMonthKey = toWeekKey.slice(0, 7);
+  let toSearch = "";
+  let toBoardTab = "week";
+
+  function medalIcon(pos) {
+    if (pos === 1) return `<i class="fa-solid fa-trophy medal-gold" aria-hidden="true"></i>`;
+    if (pos === 2) return `<i class="fa-solid fa-medal medal-silver" aria-hidden="true"></i>`;
+    if (pos === 3) return `<i class="fa-solid fa-medal medal-bronze" aria-hidden="true"></i>`;
+    return "";
+  }
+
+  function officerById(id) {
+    return state.officers.find((o) => o.id === id) || null;
+  }
+
+  function publishHoursAward(kind) {
+    if (!isAdmin()) return;
+    const key = kind === "week" ? toWeekKey : toMonthKey;
+    const ranking = buildHoursRanking(kind, key);
+    if (!ranking.some((r) => r.hours > 0)) {
+      showToast("لا توجد ساعات مسجلة لهذه الفترة بعد.");
+      return;
+    }
+    const select = document.getElementById(kind === "week" ? "toWeekWinnerSelect" : "toMonthWinnerSelect");
+    const winnerId = select?.value || ranking[0].officerId;
+    const award = {
+      kind,
+      key,
+      label: kind === "week" ? weekLabel(key) : monthLabel(key),
+      winnerId,
+      ranking: ranking.map((r) => ({ officerId: r.officerId, hours: r.hours })),
+      publishedAt: formatNow()
+    };
+    state.hoursAwards[kind] = award;
+    state.hoursAwards.history = (state.hoursAwards.history || []).filter(
+      (h) => !(h.kind === kind && h.key === key)
+    );
+    state.hoursAwards.history.unshift({ kind, key, label: award.label, winnerId, hours: ranking.find((r) => r.officerId === winnerId)?.hours || 0, publishedAt: award.publishedAt });
+    state.hoursAwards.history = state.hoursAwards.history.slice(0, 30);
+    saveState();
+    renderTopOfficersView();
+    const w = officerById(winnerId);
+    showToast(kind === "week" ? `تم نشر عسكري الأسبوع: ${w ? w.name : ""}` : `تم نشر عسكري الشهر: ${w ? w.name : ""}`);
+  }
+
+  function unpublishHoursAward(kind) {
+    if (!isAdmin()) return;
+    state.hoursAwards[kind] = null;
+    saveState();
+    renderTopOfficersView();
+    showToast(kind === "week" ? "تم إلغاء نشر عسكري الأسبوع." : "تم إلغاء نشر عسكري الشهر.");
+  }
+
+  function copyHoursAwardDiscord(kind) {
+    const award = state.hoursAwards?.[kind];
+    if (!award) {
+      showToast("انشر الإعلان أولاً ثم انسخه.");
+      return;
+    }
+    const w = officerById(award.winnerId);
+    const title = kind === "week" ? "عسكري الأسبوع" : "عسكري الشهر";
+    const lines = [
+      `**🏆 ${title} — LSPD ECHO**`,
+      `📅 الفترة: ${award.label}`,
+      "",
+      `🥇 **${w ? w.name : "—"}** ${w ? `(${w.badge})` : ""} — \`${formatHours(award.ranking.find((r) => r.officerId === award.winnerId)?.hours || 0)} ساعة\``,
+      "",
+      "📊 **الترتيب حسب الساعات:**"
+    ];
+    award.ranking.forEach((r, i) => {
+      const o = officerById(r.officerId);
+      if (!o) return;
+      lines.push(`${i + 1}. ${o.name} — \`${formatHours(r.hours)} س\``);
+    });
+    lines.push("", "*اعداد ABU D7IM*");
+    copyTextWithFallback(lines.join("\n")).then(() => showToast("تم نسخ الإعلان بصيغة ديسكورد!"));
+  }
+
+  function renderToRankingList(ranking, opts = {}) {
+    const { highlightId = null, winnerId = null, compact = false } = opts;
+    const maxHours = Math.max(1, ...ranking.map((r) => r.hours));
+    return ranking
+      .map((r, idx) => {
+        const o = officerById(r.officerId);
+        if (!o) return "";
+        const pos = idx + 1;
+        const pct = Math.round((r.hours / maxHours) * 100);
+        const classes = ["to-row"];
+        if (pos <= 3 && r.hours > 0) classes.push(`to-top-${pos}`);
+        if (highlightId && o.id === highlightId) classes.push("is-me");
+        if (winnerId && o.id === winnerId) classes.push("is-winner");
+        if (compact) classes.push("is-compact");
+        return `
+          <div class="${classes.join(" ")}">
+            <span class="to-pos">${r.hours > 0 && pos <= 3 ? medalIcon(pos) : ""}<b>${pos}</b></span>
+            <div class="to-name-wrap">
+              <span class="to-name" dir="ltr">${escapeHtml(o.name)}</span>
+              <span class="to-meta">${escapeHtml(o.badge)}${highlightId && o.id === highlightId ? ` • <em class="to-me-tag">أنت</em>` : ""}${winnerId && o.id === winnerId ? ` • <em class="to-win-tag"><i class="fa-solid fa-crown" aria-hidden="true"></i> الفائز</em>` : ""}</span>
+            </div>
+            <div class="to-bar"><span style="width:${pct}%"></span></div>
+            <span class="to-hours">${escapeHtml(formatHours(r.hours))} ساعة</span>
+          </div>`;
+      })
+      .join("");
+  }
+
+  function renderToAdminPanel() {
+    const root = document.getElementById("toAdminRoot");
+    if (!root) return;
+    if (!isAdmin()) {
+      root.innerHTML = "";
+      return;
+    }
+
+    const weekRanking = buildHoursRanking("week", toWeekKey);
+    const monthRanking = buildHoursRanking("month", toMonthKey);
+    const monthWeeks = getMonthWeekKeys(toMonthKey).sort();
+    const pubWeek = state.hoursAwards.week;
+    const pubMonth = state.hoursAwards.month;
+    const weekTotal = weekRanking.reduce((a, r) => a + r.hours, 0);
+    const monthTotal = monthRanking.reduce((a, r) => a + r.hours, 0);
+
+    const q = toSearch.trim().toLowerCase();
+    const activeMonthForRow = toMonthKey;
+    const rows = state.officers
+      .filter((o) => !q || o.name.toLowerCase().includes(q) || String(o.badge).toLowerCase().includes(q))
+      .map((o) => {
+        const wh = getWeekHours(toWeekKey, o.id);
+        const mh = getMonthHours(activeMonthForRow, o.id);
+        return `
+          <tr>
+            <td>${escapeHtml(o.badge)}</td>
+            <td class="table-name-cell">${escapeHtml(o.name)}</td>
+            <td>
+              <div class="to-hours-input">
+                <button type="button" class="hours-quick-btn" data-to-step="-1" data-oid="${escapeHtml(o.id)}">−</button>
+                <input type="number" min="0" step="0.5" class="promo-field promo-field-sm" data-to-hours="${escapeHtml(o.id)}" value="${wh ? wh : ""}" placeholder="0" />
+                <button type="button" class="hours-quick-btn" data-to-step="1" data-oid="${escapeHtml(o.id)}">+1</button>
+              </div>
+            </td>
+            <td>
+              <div class="to-hours-input">
+                <input type="number" min="0" step="0.5" class="promo-field promo-field-sm" data-to-mhours="${escapeHtml(o.id)}" value="${mh ? mh : ""}" placeholder="0" title="يُحسب تلقائياً من الأسابيع، أو عدّله مباشرة" />
+              </div>
+            </td>
+          </tr>`;
+      })
+      .join("");
+
+    const winnerOptions = (ranking, selectedId) =>
+      ranking
+        .map((r, i) => {
+          const o = officerById(r.officerId);
+          if (!o) return "";
+          return `<option value="${escapeHtml(o.id)}"${o.id === selectedId ? " selected" : ""}>${i + 1}. ${escapeHtml(o.name)} — ${escapeHtml(formatHours(r.hours))} س</option>`;
+        })
+        .join("");
+
+    const weekDefaultWinner = pubWeek && pubWeek.key === toWeekKey ? pubWeek.winnerId : weekRanking[0]?.officerId;
+    const monthDefaultWinner = pubMonth && pubMonth.key === toMonthKey ? pubMonth.winnerId : monthRanking[0]?.officerId;
+
+    const pubStatus = (award, kind, key) => {
+      if (!award) return `<span class="to-status is-off">غير منشور للأعضاء</span>`;
+      const w = officerById(award.winnerId);
+      const same = award.key === key;
+      return `<span class="to-status ${same ? "is-on" : "is-other"}"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> المنشور: ${escapeHtml(w ? w.name : "—")} (${escapeHtml(award.label)})</span>`;
+    };
+
+    const history = (state.hoursAwards.history || []).slice(0, 8);
+
+    root.innerHTML = `
+      <div class="to-admin-grid">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> تعبئة ساعات العساكر</h3>
+            <span class="panel-tag" id="toWeekTotalTag">المجموع: ${escapeHtml(formatHours(weekTotal))} ساعة</span>
+          </div>
+          <div class="to-period-nav">
+            <button type="button" class="btn btn-outline btn-xs" id="toWeekPrev" title="الأسبوع السابق"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            <div class="to-period-label">
+              <span>الأسبوع</span>
+              <strong dir="ltr">${escapeHtml(weekLabel(toWeekKey))}</strong>
+            </div>
+            <button type="button" class="btn btn-outline btn-xs" id="toWeekNext" title="الأسبوع التالي"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-outline btn-xs" id="toWeekToday">هذا الأسبوع</button>
+          </div>
+          <div class="att-toolbar" style="margin-bottom:10px;">
+            <input type="search" id="toSearchInput" class="att-search-input" placeholder="ابحث عن عسكري..." value="${escapeHtml(toSearch)}" />
+            <div class="att-bulk-btns">
+              <button type="button" class="btn btn-outline btn-xs" id="toClearWeekBtn">تصفير الأسبوع</button>
+              <button type="button" class="btn btn-outline btn-xs" id="toClearMonthBtn">تصفير الشهر</button>
+            </div>
+          </div>
+          <div class="table-responsive to-entry-table">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>الرقم</th>
+                  <th>اسم العسكري</th>
+                  <th>ساعات الأسبوع</th>
+                  <th>ساعات الشهر (${escapeHtml(monthLabel(toMonthKey))})</th>
+                </tr>
+              </thead>
+              <tbody>${rows || `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">لا يوجد اسم مطابق</td></tr>`}</tbody>
+            </table>
+          </div>
+          <p class="to-hint"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> عبِّ ساعات الأسبوع وستُجمع تلقائياً لساعات الشهر (أو عدّل ساعات الشهر مباشرة)، ثم قرر اعتماد الأسبوع أو الشهر.</p>
+        </div>
+
+        <div class="to-side">
+          <div class="panel-card to-calc-card">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-calendar-week" aria-hidden="true"></i> ترتيب الأسبوع (محسوب تلقائياً)</h3>
+              <span class="panel-tag" dir="ltr">${escapeHtml(weekLabel(toWeekKey))}</span>
+            </div>
+            <div class="to-list to-list-scroll" id="toWeekCalcList">${renderToRankingList(weekRanking, { compact: true })}</div>
+            <div class="to-publish">
+              <label for="toWeekWinnerSelect">عسكري الأسبوع</label>
+              <select id="toWeekWinnerSelect" class="compact-select">${winnerOptions(weekRanking, weekDefaultWinner)}</select>
+              <div class="to-publish-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="toPublishWeekBtn"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> اعتماد ونشر عسكري الأسبوع</button>
+                <button type="button" class="btn btn-outline btn-sm" id="toCopyWeekBtn"><i class="fa-brands fa-discord" aria-hidden="true"></i> نسخ لديسكورد</button>
+                ${pubWeek ? `<button type="button" class="btn btn-outline btn-sm" id="toUnpublishWeekBtn">إلغاء النشر</button>` : ""}
+              </div>
+              ${pubStatus(pubWeek, "week", toWeekKey)}
+            </div>
+          </div>
+
+          <div class="panel-card to-calc-card">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> ترتيب الشهر (محسوب تلقائياً)</h3>
+              <div class="to-period-nav to-period-nav-sm">
+                <button type="button" class="btn btn-outline btn-xs" id="toMonthPrev" title="الشهر السابق"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                <strong>${escapeHtml(monthLabel(toMonthKey))}</strong>
+                <button type="button" class="btn btn-outline btn-xs" id="toMonthNext" title="الشهر التالي"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+              </div>
+            </div>
+            <div class="to-month-meta">
+              <span class="att-pill att-pill-hours" id="toMonthTotalTag"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> ${escapeHtml(formatHours(monthTotal))} ساعة</span>
+              <span class="att-pill att-pill-best">${monthWeeks.length} أسابيع مسجلة</span>
+            </div>
+            <div class="to-list to-list-scroll" id="toMonthCalcList">${renderToRankingList(monthRanking, { compact: true })}</div>
+            <div class="to-publish">
+              <label for="toMonthWinnerSelect">عسكري الشهر</label>
+              <select id="toMonthWinnerSelect" class="compact-select">${winnerOptions(monthRanking, monthDefaultWinner)}</select>
+              <div class="to-publish-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="toPublishMonthBtn"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> اعتماد ونشر عسكري الشهر</button>
+                <button type="button" class="btn btn-outline btn-sm" id="toCopyMonthBtn"><i class="fa-brands fa-discord" aria-hidden="true"></i> نسخ لديسكورد</button>
+                ${pubMonth ? `<button type="button" class="btn btn-outline btn-sm" id="toUnpublishMonthBtn">إلغاء النشر</button>` : ""}
+              </div>
+              ${pubStatus(pubMonth, "month", toMonthKey)}
+            </div>
+          </div>
+
+          ${
+            history.length
+              ? `<div class="panel-card">
+                  <div class="panel-header"><h3><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> سجل الإعلانات</h3></div>
+                  <div class="to-history">
+                    ${history
+                      .map((h) => {
+                        const w = officerById(h.winnerId);
+                        return `<div class="to-history-item"><span class="eval-tag-pill">${h.kind === "week" ? "أسبوع" : "شهر"}</span><span class="to-name" dir="ltr">${escapeHtml(w ? w.name : "—")}</span><span class="to-meta">${escapeHtml(h.label)} • ${escapeHtml(formatHours(h.hours))} س</span></div>`;
+                      })
+                      .join("")}
+                  </div>
+                </div>`
+              : ""
+          }
+        </div>
+      </div>
+      <div class="to-preview-label"><i class="fa-solid fa-eye" aria-hidden="true"></i> معاينة: هذا ما يراه الأعضاء</div>
+    `;
+
+    // ---- Events ----
+    const refreshCalc = (skipMonthInputOid = null) => {
+      const wr = buildHoursRanking("week", toWeekKey);
+      const mr = buildHoursRanking("month", toMonthKey);
+      const wt = wr.reduce((a, r) => a + r.hours, 0);
+      const mt = mr.reduce((a, r) => a + r.hours, 0);
+      document.getElementById("toWeekCalcList").innerHTML = renderToRankingList(wr, { compact: true });
+      document.getElementById("toMonthCalcList").innerHTML = renderToRankingList(mr, { compact: true });
+      const wtEl = document.getElementById("toWeekTotalTag");
+      if (wtEl) wtEl.textContent = `المجموع: ${formatHours(wt)} ساعة`;
+      const mtEl = document.getElementById("toMonthTotalTag");
+      if (mtEl) mtEl.innerHTML = `<i class="fa-solid fa-stopwatch" aria-hidden="true"></i> ${escapeHtml(formatHours(mt))} ساعة`;
+      const ws = document.getElementById("toWeekWinnerSelect");
+      const ms = document.getElementById("toMonthWinnerSelect");
+      ws.innerHTML = winnerOptions(wr, wr[0]?.officerId);
+      ms.innerHTML = winnerOptions(mr, mr[0]?.officerId);
+      root.querySelectorAll("[data-to-mhours]").forEach((el) => {
+        const oid = el.getAttribute("data-to-mhours");
+        if (oid === skipMonthInputOid) return;
+        const mh = getMonthHours(toMonthKey, oid);
+        el.value = mh ? String(mh) : "";
+      });
+    };
+
+    const setHours = (oid, val) => {
+      if (!state.weeklyHours[toWeekKey]) state.weeklyHours[toWeekKey] = {};
+      const num = Math.max(0, Math.round(Number(val || 0) * 2) / 2);
+      if (num > 0) state.weeklyHours[toWeekKey][oid] = num;
+      else delete state.weeklyHours[toWeekKey][oid];
+      if (Object.keys(state.weeklyHours[toWeekKey]).length === 0) delete state.weeklyHours[toWeekKey];
+      saveState();
+    };
+
+    const setMonthTotalDirect = (oid, val) => {
+      if (!state.monthlyHoursAdj) state.monthlyHoursAdj = {};
+      if (!state.monthlyHoursAdj[toMonthKey]) state.monthlyHoursAdj[toMonthKey] = {};
+      const target = Math.max(0, Math.round(Number(val || 0) * 2) / 2);
+      const weeksSum = getMonthWeeksSum(toMonthKey, oid);
+      const adj = Math.round((target - weeksSum) * 2) / 2;
+      if (adj !== 0) state.monthlyHoursAdj[toMonthKey][oid] = adj;
+      else delete state.monthlyHoursAdj[toMonthKey][oid];
+      if (Object.keys(state.monthlyHoursAdj[toMonthKey]).length === 0) delete state.monthlyHoursAdj[toMonthKey];
+      saveState();
+    };
+
+    root.querySelectorAll("[data-to-hours]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        setHours(inp.getAttribute("data-to-hours"), inp.value);
+        refreshCalc();
+      });
+    });
+    root.querySelectorAll("[data-to-mhours]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        const oid = inp.getAttribute("data-to-mhours");
+        setMonthTotalDirect(oid, inp.value);
+        refreshCalc(oid);
+      });
+    });
+    root.querySelectorAll("[data-to-step]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const oid = btn.getAttribute("data-oid");
+        const step = Number(btn.getAttribute("data-to-step"));
+        const next = Math.max(0, getWeekHours(toWeekKey, oid) + step);
+        setHours(oid, next);
+        const inp = root.querySelector(`[data-to-hours="${CSS.escape(oid)}"]`);
+        if (inp) inp.value = next ? String(next) : "";
+        refreshCalc();
+      });
+    });
+
+    const searchEl = document.getElementById("toSearchInput");
+    searchEl.addEventListener("input", (e) => {
+      toSearch = e.target.value;
+      const pos = e.target.selectionStart;
+      renderTopOfficersView();
+      const again = document.getElementById("toSearchInput");
+      again.focus();
+      try { again.setSelectionRange(pos, pos); } catch { /* ignore */ }
+    });
+
+    const goWeek = (key) => {
+      toWeekKey = key;
+      toMonthKey = key.slice(0, 7);
+      renderTopOfficersView();
+    };
+    document.getElementById("toWeekPrev").addEventListener("click", () => goWeek(shiftWeek(toWeekKey, -1)));
+    document.getElementById("toWeekNext").addEventListener("click", () => goWeek(shiftWeek(toWeekKey, 1)));
+    document.getElementById("toWeekToday").addEventListener("click", () => goWeek(getWeekStartKey(new Date())));
+    document.getElementById("toMonthPrev").addEventListener("click", () => {
+      toMonthKey = shiftMonth(toMonthKey, -1);
+      renderTopOfficersView();
+    });
+    document.getElementById("toMonthNext").addEventListener("click", () => {
+      toMonthKey = shiftMonth(toMonthKey, 1);
+      renderTopOfficersView();
+    });
+    document.getElementById("toClearWeekBtn").addEventListener("click", () => {
+      if (!window.confirm("تصفير كل ساعات هذا الأسبوع؟")) return;
+      delete state.weeklyHours[toWeekKey];
+      saveState();
+      renderTopOfficersView();
+      showToast("تم تصفير ساعات الأسبوع.");
+    });
+    document.getElementById("toClearMonthBtn").addEventListener("click", () => {
+      if (!window.confirm("تصفير كل ساعات هذا الشهر؟")) return;
+      getMonthWeekKeys(toMonthKey).forEach((wk) => delete state.weeklyHours[wk]);
+      if (state.monthlyHoursAdj) delete state.monthlyHoursAdj[toMonthKey];
+      saveState();
+      renderTopOfficersView();
+      showToast("تم تصفير ساعات الشهر.");
+    });
+    document.getElementById("toPublishWeekBtn").addEventListener("click", () => publishHoursAward("week"));
+    document.getElementById("toPublishMonthBtn").addEventListener("click", () => publishHoursAward("month"));
+    document.getElementById("toCopyWeekBtn").addEventListener("click", () => copyHoursAwardDiscord("week"));
+    document.getElementById("toCopyMonthBtn").addEventListener("click", () => copyHoursAwardDiscord("month"));
+    document.getElementById("toUnpublishWeekBtn")?.addEventListener("click", () => unpublishHoursAward("week"));
+    document.getElementById("toUnpublishMonthBtn")?.addEventListener("click", () => unpublishHoursAward("month"));
+  }
+
+  // واجهة الأعضاء: عسكري الأسبوع والشهر + الترتيب من 1 إلى 33 (المنشور فقط)
+  function normalizeAwardRanking(award) {
+    if (!award) return [];
+    const ranking = (award.ranking || []).filter((r) => officerById(r.officerId));
+    state.officers.forEach((o) => {
+      if (!ranking.some((r) => r.officerId === o.id)) ranking.push({ officerId: o.id, hours: 0 });
+    });
+    return ranking;
+  }
+
+  function renderWinnerShowcaseCard(kind, award) {
+    const isWeek = kind === "week";
+    const titleWord = isWeek ? "عسكري الأسبوع" : "عسكري الشهر";
+    const iconCls = isWeek ? "fa-calendar-week" : "fa-calendar-days";
+    if (!award) {
+      return `
+        <div class="to-hero to-hero-pending">
+          <div class="to-hero-trophy is-pending"><i class="fa-solid ${iconCls}" aria-hidden="true"></i></div>
+          <div class="to-hero-info">
+            <span class="to-hero-kicker">${titleWord}</span>
+            <strong class="to-hero-pending-text">بانتظار إعلان الإدارة</strong>
+            <span class="to-hero-meta">لم يتم نشر ${titleWord} حتى الآن</span>
+          </div>
+        </div>`;
+    }
+    const ranking = normalizeAwardRanking(award);
+    const winner = officerById(award.winnerId);
+    const winnerHours = ranking.find((r) => r.officerId === award.winnerId)?.hours || 0;
+    return `
+      <div class="to-hero${toBoardTab === kind ? " is-active-hero" : ""}" data-to-pick-tab="${kind}" role="button" tabindex="0">
+        <div class="to-hero-trophy"><i class="fa-solid fa-trophy" aria-hidden="true"></i></div>
+        <div class="to-hero-info">
+          <span class="to-hero-kicker">${titleWord} • <bdi dir="ltr">${escapeHtml(award.label)}</bdi></span>
+          <strong class="to-hero-name" dir="ltr">${escapeHtml(winner ? winner.name : "—")}</strong>
+          <span class="to-hero-meta">${escapeHtml(winner ? `${winner.badge} • ${winner.rank}` : "")}</span>
+        </div>
+        <div class="to-hero-hours">
+          <b>${escapeHtml(formatHours(winnerHours))}</b>
+          <span>ساعة</span>
+        </div>
+      </div>`;
+  }
+
+  let toBoardTabTouched = false;
+
+  function renderToBoard() {
+    const root = document.getElementById("toBoardRoot");
+    if (!root) return;
+    const weekAward = state.hoursAwards?.week || null;
+    const monthAward = state.hoursAwards?.month || null;
+
+    // إذا الإدارة نشرت الشهر فقط (أو الأسبوع فقط) ولم يضغط العضو على تبويب، نفتح المنشور تلقائياً
+    if (!toBoardTabTouched) {
+      if (!weekAward && monthAward) toBoardTab = "month";
+      else if (weekAward && !monthAward) toBoardTab = "week";
+    }
+
+    const award = toBoardTab === "week" ? weekAward : monthAward;
+    const me = getMyOfficer();
+    const titleWord = toBoardTab === "week" ? "عسكري الأسبوع" : "عسكري الشهر";
+
+    const heroesHtml = `
+      <div class="to-heroes-grid">
+        ${renderWinnerShowcaseCard("week", weekAward)}
+        ${renderWinnerShowcaseCard("month", monthAward)}
+      </div>`;
+
+    const tabs = `
+      <div class="to-tabs" role="tablist">
+        <button type="button" class="to-tab${toBoardTab === "week" ? " on" : ""}" data-to-tab="week"><i class="fa-solid fa-calendar-week" aria-hidden="true"></i> ترتيب الأسبوع (1 – ${state.officers.length})</button>
+        <button type="button" class="to-tab${toBoardTab === "month" ? " on" : ""}" data-to-tab="month"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> ترتيب الشهر (1 – ${state.officers.length})</button>
+      </div>`;
+
+    if (!award) {
+      root.innerHTML = `${heroesHtml}${tabs}<div class="empty-state to-empty"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i><div>لم تُعلن الإدارة ${titleWord} بعد.</div></div>`;
+    } else {
+      const ranking = normalizeAwardRanking(award);
+      const myIdx = me ? ranking.findIndex((r) => r.officerId === me.id) : -1;
+
+      root.innerHTML = `
+        ${heroesHtml}
+        <div class="to-board-bar">
+          ${tabs}
+          ${
+            myIdx > -1
+              ? `<div class="to-my-rank"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> ترتيبك: <b>#${myIdx + 1}</b> من ${ranking.length} • ${escapeHtml(formatHours(ranking[myIdx].hours))} ساعة</div>`
+              : ""
+          }
+        </div>
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-ranking-star" aria-hidden="true"></i> ترتيب ${titleWord} حسب الساعات (1 – ${ranking.length})</h3>
+            <span class="panel-tag">نُشر: ${escapeHtml(award.publishedAt)}</span>
+          </div>
+          <div class="to-list">${renderToRankingList(ranking, { highlightId: me?.id || null, winnerId: award.winnerId })}</div>
+        </div>`;
+    }
+
+    root.querySelectorAll("[data-to-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        toBoardTabTouched = true;
+        toBoardTab = btn.getAttribute("data-to-tab");
+        renderToBoard();
+      });
+    });
+    root.querySelectorAll("[data-to-pick-tab]").forEach((card) => {
+      card.addEventListener("click", () => {
+        toBoardTabTouched = true;
+        toBoardTab = card.getAttribute("data-to-pick-tab");
+        renderToBoard();
+      });
+    });
+  }
+
+  function renderTopOfficersView() {
+    renderToAdminPanel();
+    renderToBoard();
+  }
+
   function renderAll() {
+    if (!isAdmin()) {
+      renderWelcomeView();
+      if (currentView === "profile" && currentUser) renderProfileView();
+      else if (currentView === "hierarchy") renderHierarchyView();
+      else if (currentView === "topofficers") renderTopOfficersView();
+      return;
+    }
     renderSidebar();
     renderWelcomeView();
-    if (currentView === "officer") {
+    if (currentView === "profile") {
+      renderProfileView();
+    } else if (currentView === "officer") {
       renderOfficerView();
     } else if (currentView === "evaluations") {
       renderEvaluationsView();
@@ -1733,6 +2953,8 @@
       renderHierarchyView();
     } else if (currentView === "promotions") {
       renderPromotionsView();
+    } else if (currentView === "topofficers") {
+      renderTopOfficersView();
     } else if (currentView === "admin" && isAdmin()) {
       renderAdminView();
     }
@@ -1749,6 +2971,7 @@
   document.getElementById("nav-attendance").addEventListener("click", () => navigateTo("attendance"));
   document.getElementById("nav-hierarchy").addEventListener("click", () => navigateTo("hierarchy"));
   document.getElementById("nav-promotions").addEventListener("click", () => navigateTo("promotions"));
+  document.getElementById("nav-topofficers")?.addEventListener("click", () => navigateTo("topofficers"));
 
   document.querySelectorAll("[data-jump-view]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1980,6 +3203,10 @@
   });
 
   document.getElementById("statOotmCardBtn").addEventListener("click", () => {
+    if (!isAdmin()) {
+      navigateTo("topofficers");
+      return;
+    }
     const targetId = state.officerOfMonth?.officerId || state.officers[0]?.id;
     if (targetId) navigateTo("officer", targetId);
   });
@@ -2113,11 +3340,21 @@
           hierarchy: Array.isArray(parsed.hierarchy) && parsed.hierarchy.length > 0 ? parsed.hierarchy : structuredClone(DEFAULT_HIERARCHY),
           promotionReqs: parsed.promotionReqs && typeof parsed.promotionReqs === "object" ? parsed.promotionReqs : {},
           ranks: Array.isArray(parsed.ranks) && parsed.ranks.length > 0 ? parsed.ranks : structuredClone(DEFAULT_RANKS),
-          accounts: Array.isArray(parsed.accounts) && parsed.accounts.length > 0 ? parsed.accounts : structuredClone(DEFAULT_ACCOUNTS)
+          accounts: Array.isArray(parsed.accounts) && parsed.accounts.length > 0 ? parsed.accounts : structuredClone(DEFAULT_ACCOUNTS),
+          weeklyHours: parsed.weeklyHours,
+          monthlyHoursAdj: parsed.monthlyHoursAdj,
+          hoursAwards: parsed.hoursAwards
         };
         state.officers.forEach((o) => {
           o.rank = normalizeRank(o.rank);
         });
+        state.memberAccountsSeeded = parsed.memberAccountsSeeded === true;
+        migrateState(state);
+        // حساب الإدارة الحالي يبقى صالحاً حتى لو لم يكن في النسخة المستعادة
+        if (currentUser && !state.accounts.some((a) => a.id === currentUser.id)) {
+          const stillThere = STAFF_ACCOUNTS.find((a) => a.id === currentUser.id);
+          if (stillThere) state.accounts.push({ ...stillThere });
+        }
         saveState();
         renderAll();
         showToast("تمت استعادة النسخة الاحتياطية بنجاح!");
@@ -2160,6 +3397,10 @@
   });
 
   // Officer Print & One-Click Promotion
+  document.getElementById("previewProfileBtn").addEventListener("click", () => {
+    if (isAdmin()) navigateTo("profile", activeOfficerId);
+  });
+
   document.getElementById("printOfficerBtn").addEventListener("click", () => {
     window.print();
   });
@@ -2256,7 +3497,7 @@
       adminSwitchErrorEl.style.display = "block";
       return;
     }
-    saveSessionUser({ id: matched.id, username: matched.username, role: matched.role });
+    saveSessionUser(sessionFromAccount(matched));
     closeAdminSwitchModal();
     applyRoleUI();
     navigateTo("admin");
@@ -2266,13 +3507,15 @@
 
   document.getElementById("logoutBtn").addEventListener("click", () => {
     saveSessionUser(null);
-    appShellEl.classList.add("is-locked");
-    loginErrorEl.style.display = "none";
-    document.getElementById("loginUsernameInput").value = "";
-    document.getElementById("loginPasswordInput").value = "";
-    loginGateEl.classList.remove("is-hidden");
-    setTimeout(() => document.getElementById("loginUsernameInput").focus(), 30);
+    pendingAfterLoginView = null;
+    const pfRoot = document.getElementById("profileRoot");
+    if (pfRoot) pfRoot.innerHTML = "";
+    applyRoleUI();
+    navigateTo("welcome");
+    showToast("تم تسجيل الخروج.");
   });
+
+  document.getElementById("accountsSearchInput").addEventListener("input", () => renderAdminView());
 
   document.getElementById("createAccountForm").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -2294,7 +3537,8 @@
       username,
       password,
       role,
-      note
+      note,
+      officerId: document.getElementById("newAccOfficer").value || null
     });
     document.getElementById("newAccUsername").value = "";
     document.getElementById("newAccPassword").value = "";
@@ -2327,10 +3571,20 @@
       { label: "تقييم العساكر + عداد الساعات", sub: "قسم التقييم", action: () => navigateTo("evaluations") },
       { label: "تحضير العساكر", sub: "الحضور والغياب", action: () => navigateTo("attendance") },
       { label: "السلم الإداري", sub: "القيادة والتسلسل", action: () => navigateTo("hierarchy") },
-      { label: "متطلبات الترقية", sub: "خانات متطلبات كل عسكري", action: () => navigateTo("promotions") }
+      { label: "متطلبات الترقية", sub: "خانات متطلبات كل عسكري", action: () => navigateTo("promotions") },
+      { label: "عساكر الأسبوع والشهر", sub: "ساعات الأسبوع والشهر والترتيب", action: () => navigateTo("topofficers") }
     ];
     if (isAdmin()) {
       sections.push({ label: "الإدارة — الحسابات والصلاحيات", sub: "قسم الإدارة", action: () => navigateTo("admin") });
+    } else {
+      sections.length = 0;
+      sections.push({ label: "Welcome — الصفحة الرئيسية", sub: "قسم الدخولية والأفراد", action: () => navigateTo("welcome") });
+      sections.push({ label: "ملفي الشخصي", sub: currentUser ? "بياناتي وحضوري" : "يتطلب تسجيل الدخول", action: () => navigateTo("profile") });
+      sections.push({ label: "السلم الإداري", sub: "القيادة والتسلسل", action: () => navigateTo("hierarchy") });
+      sections.push({ label: "عساكر الأسبوع والشهر", sub: "الترتيب من 1 إلى 33", action: () => navigateTo("topofficers") });
+      if (!currentUser) {
+        sections.push({ label: "تسجيل الدخول", sub: "الدخول للملف الشخصي أو الإدارة", action: () => navigateTo("login") });
+      }
     }
 
     const items = [];
@@ -2340,7 +3594,7 @@
       }
     });
 
-    state.officers.forEach((o) => {
+    (isAdmin() ? state.officers : []).forEach((o) => {
       if (!q || o.name.toLowerCase().includes(q) || o.badge.toLowerCase().includes(q) || o.rank.toLowerCase().includes(q)) {
         items.push({
           title: `${o.name} (${o.badge})`,
