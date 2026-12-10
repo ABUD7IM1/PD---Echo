@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LSPD Portal | بوابة شرطة لوس سانتوس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Chakra+Petch:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/fa/css/all.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    try {
+      var d = document.documentElement, t = localStorage.getItem("lspd_theme"), l = localStorage.getItem("lspd_lang");
+      if (t) d.setAttribute("data-theme", t);
+      if (l === "en") { d.lang = "en"; }
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <!-- Echo Entry Splash Screen -->
+  <div id="echoIntroGate" class="echo-gate" role="dialog" aria-label="شاشة الدخول Echo">
+    <div class="echo-glow" aria-hidden="true"></div>
+    <button id="echoEnterBtn" class="echo-logo-btn" type="button" aria-label="اضغط على الصورة للدخول إلى الصفحة الرئيسية">
+      <div class="echo-logo-frame">
+        <img
+          src="assets/lspd-logo.png?v=2"
+          alt="Los Santos Police Department"
+          class="echo-logo-img"
+        />
+      </div>
+      <span class="echo-title" dir="ltr">Echo</span>
+      <span class="echo-hint">اضغط على الصورة للدخول</span>
+    </button>
+    <div class="echo-credit">اعداد ABU D7IM</div>
+  </div>
+
+  <div class="app-shell is-locked" id="appShell">
+    <!-- Icon rail -->
+    <nav class="rail" aria-label="التنقل الرئيسي">
+      <img src="assets/lspd-logo.png?v=2" alt="LSPD" class="rail-logo" />
+      <div class="rail-group">
+        <button type="button" class="rail-btn active" data-jump-view="welcome" data-tip="الرئيسية"><span><i class="fa-solid fa-house" aria-hidden="true"></i></span><em>الرئيسية</em></button>
+        <button type="button" class="rail-btn guest-or-profile" data-jump-view="profile" data-tip="ملفي الشخصي"><span><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span><em>ملفي</em></button>
+        <button type="button" class="rail-btn admin-only" id="menuToggleBtn" aria-label="ملفات العساكر" aria-expanded="false" data-tip="ملفات العساكر"><span><i class="fa-solid fa-id-card" aria-hidden="true"></i></span><em>العساكر</em></button>
+        <button type="button" class="rail-btn admin-only" data-jump-view="evaluations" data-tip="تقييم العساكر"><span><i class="fa-solid fa-star" aria-hidden="true"></i></span><em>التقييم</em></button>
+        <button type="button" class="rail-btn admin-only" data-jump-view="attendance" data-tip="تحضير العساكر"><span><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span><em>التحضير</em></button>
+        <button type="button" class="rail-btn" data-jump-view="hierarchy" data-tip="السلم الإداري"><span><i class="fa-solid fa-medal" aria-hidden="true"></i></span><em>السلم</em></button>
+        <button type="button" class="rail-btn" data-jump-view="topofficers" data-tip="عساكر الأسبوع والشهر"><span><i class="fa-solid fa-trophy" aria-hidden="true"></i></span><em>المتميزون</em></button>
+        <button type="button" class="rail-btn admin-only" data-jump-view="promotions" data-tip="متطلبات الترقية"><span><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span><em>الترقية</em></button>
+      </div>
+      <div class="rail-group rail-bottom">
+        <button type="button" class="rail-btn guest-only" data-jump-view="login" data-tip="تسجيل الدخول"><span><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i></span><em>دخول</em></button>
+        <button type="button" class="rail-btn topbar-btn-admin admin-only" id="topAdminMenuBtn" data-tip="الإدارة"><span><i class="fa-solid fa-gear" aria-hidden="true"></i></span><em>الإدارة</em></button>
+        <button type="button" class="rail-btn rail-logout topbar-btn-logout auth-only" id="logoutBtn" data-tip="خروج"><span><i class="fa-solid fa-power-off" aria-hidden="true"></i></span><em>خروج</em></button>
+      </div>
+    </nav>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="sidebar" class="sidebar admin-only" aria-label="القائمة الجانبية">
+      <div class="sidebar-header">
+        <div class="sidebar-emblem-wrap">
+          <img src="assets/lspd-logo.png?v=2" alt="Los Santos Police Department" class="sidebar-emblem" />
+        </div>
+        <div class="sidebar-title-group">
+          <span class="sidebar-dept">LOS SANTOS POLICE</span>
+          <span class="sidebar-sub">قسم شؤون العساكر</span>
+        </div>
+      </div>
+
+      <div class="tactical-hud-bar">
+        <div class="hud-clock-wrap">
+          <span class="hud-dot"></span>
+          <span id="liveTacticalClock" dir="ltr">00:00:00</span>
+        </div>
+        <button type="button" id="openQuickSearchBtn" class="hud-search-btn" title="بحث سريع (Ctrl + K)">
+          <span><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
+          <span dir="ltr">Ctrl+K</span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">الدخولية</div>
+        <button class="nav-item active" data-view="welcome" id="nav-welcome">
+          <span class="nav-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span>
+          <span class="nav-text">Welcome</span>
+          <span class="nav-pill">الرئيسية</span>
+        </button>
+
+        <div class="nav-section-label">
+          <span>ملفات العساكر</span>
+          <span class="nav-count-mini" id="sidebarOfficersCount">33</span>
+        </div>
+        <div class="sidebar-search-wrap">
+          <input
+            type="search"
+            id="officerSearchInput"
+            class="sidebar-search-input"
+            placeholder="ابحث عن اسم عسكري..."
+            aria-label="ابحث عن اسم عسكري"
+          />
+        </div>
+        <div id="officersNavList" class="officers-nav-list">
+          <!-- Populated dynamically by app.js -->
+        </div>
+
+        <div class="nav-section-label">الإدارة والتقارير</div>
+        <button class="nav-item nav-item-eval" data-view="evaluations" id="nav-evaluations">
+          <span class="nav-icon" aria-hidden="true"><i class="fa-solid fa-star" aria-hidden="true"></i></span>
+          <span class="nav-text">تقييم العساكر</span>
+          <span class="nav-badge" id="totalEvalCountBadge">0</span>
+        </button>
+        <button class="nav-item nav-item-eval" data-view="attendance" id="nav-attendance">
+          <span class="nav-icon" aria-hidden="true"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span>
+          <span class="nav-text">تحضير العساكر</span>
+          <span class="nav-badge nav-badge-att" id="totalAttendanceBadge">0</span>
+        </button>
+        <button class="nav-item nav-item-eval" data-view="hierarchy" id="nav-hierarchy">
+          <span class="nav-icon" aria-hidden="true"><i class="fa-solid fa-medal" aria-hidden="true"></i></span>
+          <span class="nav-text">السلم الإداري</span>
+          <span class="nav-badge nav-badge-gold" id="hierarchyCountBadge">9</span>
+        </button>
+        <button class="nav-item nav-item-eval" data-view="promotions" id="nav-promotions">
+          <span class="nav-icon" aria-hidden="true"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span>
+          <span class="nav-text">متطلبات الترقية</span>
+          <span class="nav-badge nav-badge-att" id="promoReadyCountBadge">0</span>
+        </button>
+        <button class="nav-item nav-item-eval" data-view="topofficers" id="nav-topofficers">
+          <span class="nav-icon" aria-hidden="true"><i class="fa-solid fa-trophy" aria-hidden="true"></i></span>
+          <span class="nav-text">عساكر الأسبوع والشهر</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-dot"></div>
+        <span>TO PROTECT AND TO SERVE</span>
+      </div>
+    </aside>
+
+    <div class="stage">
+      <header class="portal-topbar" id="portalTopbar">
+        <div class="topbar-title">
+          <span class="topbar-kicker">LOS SANTOS POLICE DEPARTMENT</span>
+          <strong>بوابة شؤون العساكر</strong>
+        </div>
+        <div class="topbar-right-group">
+          <div class="seg" id="langSeg" data-no-i18n role="group" aria-label="Language">
+            <button type="button" data-lang="ar">عربي</button>
+            <button type="button" data-lang="en">EN</button>
+          </div>
+          <div class="seg" id="themeSeg" data-no-i18n role="group" aria-label="Theme">
+            <button type="button" data-theme-set="light" title="Day / نهاري"><i class="fa-solid fa-sun" aria-hidden="true"></i></button>
+            <button type="button" data-theme-set="dark" title="Night / ليلي"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+          </div>
+          <span class="topbar-mode-hint" id="portalModeHint">وضع التصفح العام</span>
+          <button type="button" class="btn btn-primary btn-xs topbar-login-btn guest-only" data-jump-view="login">
+            <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+            <span>تسجيل الدخول</span>
+          </button>
+          <div class="topbar-user-pill auth-only" id="currentUserPill">
+            <span class="topbar-user-dot"></span>
+            <span id="currentUserNameLabel" dir="ltr">—</span>
+            <span class="topbar-role-badge" id="currentUserRoleBadge">عضو</span>
+          </div>
+        </div>
+      </header>
+
+    <main class="main-content" id="mainContent">
+      <!-- 0. Personal Profile (بروفايل العضو) -->
+      <section id="view-profile" class="view-section" aria-label="الملف الشخصي">
+        <div id="profileRoot" class="pf-root"></div>
+      </section>
+
+      <!-- 0.5 Login Section (قسم تسجيل الدخول للبيانات الخاصة والإدارة) -->
+      <section id="view-login" class="view-section" aria-labelledby="loginSectionTitle">
+        <div class="login-section-wrap">
+          <div class="login-card">
+            <div class="login-logo-wrap">
+              <img src="assets/lspd-logo.png?v=2" alt="LSPD Echo" class="login-logo-img" />
+            </div>
+            <h2 id="loginSectionTitle" class="login-title">تسجيل الدخول للبوابة</h2>
+            <p class="login-sub" id="loginSectionSub">سجّل دخولك للوصول إلى ملفك الشخصي وبياناتك الخاصة، أو للدخول كإدارة</p>
+
+            <form id="loginForm" class="styled-form">
+              <div class="form-group">
+                <label for="loginUsernameInput">اسم المستخدم (Username)</label>
+                <input type="text" id="loginUsernameInput" dir="ltr" placeholder="Username / Discord ID" autocomplete="username" required />
+              </div>
+              <div class="form-group">
+                <label for="loginPasswordInput">كلمة المرور (Password)</label>
+                <input type="password" id="loginPasswordInput" dir="ltr" placeholder="••••••" autocomplete="current-password" required />
+              </div>
+              <div id="loginErrorMsg" class="login-error" style="display:none;"></div>
+              <button type="submit" class="btn btn-primary btn-full">تسجيل الدخول</button>
+            </form>
+
+            <div class="login-footer-credit">اعداد ABU D7IM</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. Welcome View (الدخولية) -->
+      <section id="view-welcome" class="view-section active" aria-labelledby="welcomeHeading">
+        <div class="welcome-stage">
+          <div class="welcome-top">
+            <div class="hero-tile" id="heroTile">
+              <div class="hero-bg" aria-hidden="true">
+                <img class="hero-img hero-img-night" src="assets/echo-night.jpg" alt="" />
+                <img class="hero-img hero-img-day" src="assets/echo-day.jpg" alt="" />
+              </div>
+              <div class="hero-shade" aria-hidden="true"></div>
+              <span class="hero-kicker dispatch"><i class="dispatch-dot" aria-hidden="true"></i><span dir="auto" data-no-i18n data-en="DISPATCH: Echo squad, head to the active shotfire call" data-ar="غرفة العمليات: سكواد إيكو، توجّهوا إلى بلاغ إطلاق النار النشط">غرفة العمليات: سكواد إيكو، توجّهوا إلى بلاغ إطلاق النار النشط</span></span>
+              <div class="hero-content">
+                <div class="welcome-logo-frame">
+                  <img src="assets/lspd-logo.png?v=2" alt="Los Santos Police Department" class="welcome-logo" />
+                </div>
+                <div class="hero-text">
+                  <h1 id="welcomeHeading" class="welcome-title" dir="ltr">Welcome</h1>
+                  <p class="welcome-subtitle">
+                    أهلاً بكم في بوابة شرطة لوس سانتوس — تصفّح السلم الإداري والمتميزين والأفراد المسجلين، أو سجّل دخولك للوصول لملفك الشخصي.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="welcome-actions">
+              <button class="btn btn-primary admin-only" data-jump-view="evaluations"><span><i class="fa-solid fa-star" aria-hidden="true"></i></span><span>تقييم العساكر</span></button>
+              <button class="btn btn-primary guest-or-profile" data-jump-view="profile"><span><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span><span>ملفي الشخصي</span></button>
+              <button class="btn btn-outline admin-only" data-jump-view="attendance"><span><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span><span>تحضير العساكر</span></button>
+              <button class="btn btn-outline" data-jump-view="hierarchy"><span><i class="fa-solid fa-medal" aria-hidden="true"></i></span><span>السلم الإداري</span></button>
+              <button class="btn btn-outline" data-jump-view="topofficers"><span><i class="fa-solid fa-trophy" aria-hidden="true"></i></span><span>عساكر الأسبوع والشهر</span></button>
+              <button class="btn btn-outline guest-only" data-jump-view="login"><span><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i></span><span>تسجيل الدخول</span></button>
+              <button class="btn btn-outline admin-only" data-jump-view="promotions"><span><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span><span>متطلبات الترقية</span></button>
+              <button class="btn btn-outline admin-only" id="jumpFirstOfficerBtn"><span><i class="fa-solid fa-id-card" aria-hidden="true"></i></span><span>استعراض ملفات العساكر</span></button>
+            </div>
+          </div>
+
+          <div class="welcome-stats-strip" id="welcomeStatsStrip">
+            <div class="stat-mini-card">
+              <span class="stat-mini-label">في الخدمة / مهمة</span>
+              <strong class="stat-mini-val" id="statOnDutyCount">0</strong>
+            </div>
+            <div class="stat-mini-card admin-only">
+              <span class="stat-mini-label">إجمالي التقييمات</span>
+              <strong class="stat-mini-val" id="statTotalEvalsCount">0</strong>
+            </div>
+            <div class="stat-mini-card">
+              <span class="stat-mini-label">جلسات التحضير</span>
+              <strong class="stat-mini-val" id="statTotalSessionsCount">0</strong>
+            </div>
+            <button type="button" class="stat-mini-card stat-mini-btn" id="statOotmCardBtn">
+              <span class="stat-mini-label"><i class="fa-solid fa-trophy" aria-hidden="true"></i> عسكري الشهر</span>
+              <strong class="stat-mini-val stat-mini-name" id="statOotmName" dir="ltr">—</strong>
+            </button>
+          </div>
+
+          <div class="welcome-roster-preview">
+            <div class="preview-header">
+              <span>الأفراد المسجلون في البوابة</span>
+              <div class="preview-controls">
+                <div class="status-filter-pills" id="welcomeStatusFilters">
+                  <button type="button" class="filter-pill active" data-status-filter="all">الكل</button>
+                  <button type="button" class="filter-pill" data-status-filter="في الخدمة">في الخدمة</button>
+                  <button type="button" class="filter-pill" data-status-filter="مهمة ميدانية">مهمة ميدانية</button>
+                  <button type="button" class="filter-pill" data-status-filter="خارج الخدمة">خارج الخدمة / إجازة</button>
+                </div>
+                <span class="preview-count" id="welcomeRosterCount">33 عسكري</span>
+              </div>
+            </div>
+            <div class="preview-grid" id="welcomeRosterGrid">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Dedicated Officer Place View (مكان مخصص لكل شخص) -->
+      <section id="view-officer" class="view-section" aria-labelledby="officerNameHeading">
+        <div class="page-header">
+          <div class="breadcrumbs">
+            <button class="crumb-link" data-jump-view="welcome">Welcome</button>
+            <span>/</span>
+            <span>ملف العسكري</span>
+          </div>
+          <div class="header-actions header-tools-wrap">
+            <button class="btn btn-outline btn-sm admin-only" id="promoteOfficerBtn" title="ترقية العسكري للرتبة التالية" style="display:none;">
+              <span><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></span>
+              <span>ترقية للرتبة التالية</span>
+            </button>
+            <button class="btn btn-outline btn-sm" id="previewProfileBtn" title="شاهد البروفايل كما يراه العسكري">
+              <span><i class="fa-solid fa-eye" aria-hidden="true"></i></span>
+              <span>معاينة البروفايل</span>
+            </button>
+            <button class="btn btn-outline btn-sm" id="printOfficerBtn" title="طباعة أو حفظ الملف PDF">
+              <span><i class="fa-solid fa-print" aria-hidden="true"></i></span>
+              <span>طباعة الملف</span>
+            </button>
+            <button class="btn btn-primary btn-sm admin-only" id="evaluateThisOfficerBtn">
+              <span><i class="fa-solid fa-star" aria-hidden="true"></i></span>
+              <span>تقييم هذا العسكري</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="officer-hero-card">
+          <div class="officer-hero-main">
+            <div class="officer-avatar-lg" id="officerAvatar">SH</div>
+            <div class="officer-identity">
+              <div class="officer-name-row">
+                <h2 id="officerNameHeading" dir="ltr">Officer Name</h2>
+                <span class="badge-pill" id="officerBadgePill">#101</span>
+                <span class="promo-ready-pill" id="officerPromoBadge" style="display:none;"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> مؤهل للترقية</span>
+              </div>
+              <div class="officer-meta-row">
+                <span class="meta-chip" id="officerRankDisplay">Officer</span>
+                <span class="status-chip" id="officerStatusDisplay">في الخدمة</span>
+                <span class="meta-chip meta-slot" id="officerSlotDisplay">ملف #1</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="officer-score-box">
+            <span class="score-label">متوسط التقييم</span>
+            <div class="score-value" id="officerAvgScore">—</div>
+            <span class="score-sub" id="officerEvalCountText">لا توجد تقييمات بعد</span>
+            <div class="officer-att-mini" id="officerAttMini">حضر: 0 • لم يحضر: 0</div>
+            <div class="officer-hours-mini" id="officerHoursMini"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> الساعات: 0 ساعة</div>
+          </div>
+        </div>
+
+        <div class="officer-grid">
+          <!-- Officer Info & Editable Space -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>بيانات ومكان العسكري</h3>
+              <span class="save-indicator" id="profileSaveIndicator">محفوظ تلقائياً</span>
+            </div>
+
+            <form id="officerProfileForm" class="styled-form">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="editOfficerName">الاسم</label>
+                  <input type="text" id="editOfficerName" dir="ltr" required />
+                </div>
+                <div class="form-group">
+                  <label for="editOfficerBadge">الرقم الوظيفي (Badge)</label>
+                  <input type="text" id="editOfficerBadge" dir="ltr" placeholder="#101" />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="editOfficerRank">الرتبة</label>
+                  <select id="editOfficerRank" dir="ltr">
+                    <option value="Cadet">Cadet</option>
+                    <option value="Solo Cadet">Solo Cadet</option>
+                    <option value="Officer I">Officer I</option>
+                    <option value="Officer II">Officer II</option>
+                    <option value="Officer III">Officer III</option>
+                    <option value="Senior Officer">Senior Officer</option>
+                    <option value="Sergeant">Sergeant</option>
+                    <option value="Lieutenant">Lieutenant</option>
+                    <option value="Captain">Captain</option>
+                    <option value="Commander">Commander</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="editOfficerStatus">الحالة</label>
+                  <select id="editOfficerStatus">
+                    <option value="في الخدمة">في الخدمة</option>
+                    <option value="خارج الخدمة">خارج الخدمة</option>
+                    <option value="مهمة ميدانية">مهمة ميدانية</option>
+                    <option value="إجازة">إجازة</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="editOfficerUnit">القسم / الوحدة</label>
+                  <input type="text" id="editOfficerUnit" placeholder="مثال: الدوريات الأمنية، المباحث، العمليات الخاصة..." />
+                </div>
+                <div class="form-group">
+                  <label for="editOfficerExtraHours">ساعات إضافية (تعديل مباشر)</label>
+                  <input type="number" id="editOfficerExtraHours" min="0" step="0.5" value="0" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="editOfficerNotes">سجل العسكري وملاحظات خاصة</label>
+                <textarea
+                  id="editOfficerNotes"
+                  rows="5"
+                  placeholder="اكتب هنا مهام العسكري، إنجازاته، أو أي ملاحظات خاصة به..."
+                ></textarea>
+              </div>
+
+              <div class="form-actions admin-only">
+                <button type="submit" class="btn btn-primary">حفظ بيانات العسكري</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Officer Evaluations History -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>سجل التقييمات الخاصة به</h3>
+              <button class="btn btn-outline btn-xs admin-only" id="quickAddEvalBtn">+ إضافة تقييم</button>
+            </div>
+            <div id="officerCriteriaBreakdown" class="criteria-breakdown">
+              <!-- Average breakdown bars -->
+            </div>
+            <div id="officerEvaluationsList" class="evaluations-list">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- الأوسمة والتنبيهات الانضباطية للعسكري -->
+        <div class="panel-card officer-records-panel">
+          <div class="panel-header">
+            <h3>سجل الأوسمة والمكافآت والتنبيهات</h3>
+            <div class="att-stat-pills">
+              <span class="att-pill att-pill-yes" id="officerCommendCount">أوسمة: 0</span>
+              <span class="att-pill att-pill-no" id="officerWarnCount">تنبيهات: 0</span>
+            </div>
+          </div>
+
+          <form id="officerRecordForm" class="officer-record-form admin-only">
+            <select id="recordTypeSelect" class="compact-select" aria-label="نوع السجل">
+              <option value="commendation"> وسام / تكريم</option>
+              <option value="warning"> تنبيه / إنذار إداري</option>
+            </select>
+            <input
+              type="text"
+              id="recordNoteInput"
+              class="att-search-input"
+              placeholder="اكتب سبب التكريم أو التنبيه..."
+              required
+            />
+            <button type="submit" class="btn btn-primary btn-sm">إضافة للسجل</button>
+          </form>
+
+          <div id="officerRecordsList" class="evaluations-list">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Officers Evaluation Section (تقييم العساكر) -->
+      <section id="view-evaluations" class="view-section" aria-labelledby="evalSectionHeading">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumbs">
+              <button class="crumb-link" data-jump-view="welcome">Welcome</button>
+              <span>/</span>
+              <span>تقييم العساكر</span>
+            </div>
+            <h2 id="evalSectionHeading" class="page-title">تقييم العساكر</h2>
+          </div>
+          <div class="header-actions header-tools-wrap">
+            <button class="btn btn-primary btn-sm" id="copyDiscordReportBtn" title="نسخ تقرير منسق جاهز للنشر في ديسكورد">
+              <span><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span>
+              <span>نسخ تقرير لديسكورد</span>
+            </button>
+            <button class="btn btn-outline btn-sm admin-only" id="exportBackupBtn" title="تنزيل نسخة احتياطية من كل البيانات">
+              <span><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i></span>
+              <span>حفظ نسخة</span>
+            </button>
+            <label class="btn btn-outline btn-sm import-label admin-only" for="importBackupInput" title="استعادة نسخة محفوظة">
+              <span><i class="fa-solid fa-folder-open" aria-hidden="true"></i></span>
+              <span>استعادة</span>
+              <input type="file" id="importBackupInput" accept="application/json" hidden />
+            </label>
+            <button class="btn btn-outline btn-sm admin-only" id="resetDataBtn" title="استعادة البيانات الافتراضية">
+              إعادة ضبط البيانات
+            </button>
+          </div>
+        </div>
+
+        <!-- منصة أفضل 3 عساكر (Top 3 Podium) -->
+        <div class="podium-section" id="evalPodiumGrid">
+          <!-- Populated dynamically by app.js -->
+        </div>
+
+        <!-- Summary Cards for all Officers -->
+        <div class="eval-summary-grid" id="evalSummaryGrid">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="eval-workspace-grid">
+          <!-- Evaluation Submission Form -->
+          <div class="panel-card admin-only">
+            <div class="panel-header">
+              <h3>نموذج تقييم عسكري جديد</h3>
+              <span class="panel-tag">تقييم دوري</span>
+            </div>
+
+            <form id="evaluationForm" class="styled-form">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="evalOfficerSelect">اختر العسكري</label>
+                  <select id="evalOfficerSelect" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="evalEvaluatorName">اسم المُقيِّم</label>
+                  <input type="text" id="evalEvaluatorName" placeholder="مثال: قائد القطاع" required />
+                </div>
+              </div>
+
+              <div class="eval-selected-attendance" id="evalSelectedAttendance">
+                <span>سجل العسكري المختار:</span>
+                <div class="att-stat-pills">
+                  <span class="att-pill att-pill-yes" id="evalSelectedPresentCount">حضر: 0</span>
+                  <span class="att-pill att-pill-no" id="evalSelectedAbsentCount">لم يحضر: 0</span>
+                  <span class="att-pill att-pill-excused" id="evalSelectedExcusedCount">بعذر: 0</span>
+                  <span class="att-pill att-pill-hours" id="evalSelectedHoursCount"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> 0 ساعة</span>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="evalTagSelect">التصنيف العام</label>
+                  <select id="evalTagSelect">
+                    <option value="أداء متميز">أداء متميز</option>
+                    <option value="أداء قياسي">أداء قياسي</option>
+                    <option value="يحتاج تطوير">يحتاج تطوير</option>
+                    <option value="تنبيه انضباطي">تنبيه انضباطي</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="evalHoursInput">عداد الساعات المضافة (ساعة)</label>
+                  <div class="hours-input-wrap">
+                    <input type="number" id="evalHoursInput" min="0" step="0.5" value="0" />
+                    <div class="hours-quick-btns">
+                      <button type="button" class="hours-quick-btn" data-add-hours="1">+1</button>
+                      <button type="button" class="hours-quick-btn" data-add-hours="2">+2</button>
+                      <button type="button" class="hours-quick-btn" data-add-hours="5">+5</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="criteria-inputs" id="criteriaInputsContainer">
+                <!-- Criteria sliders/stars generated by JS -->
+              </div>
+
+              <div class="live-rating-preview">
+                <span>المعدل المحسوب لهذا التقييم:</span>
+                <strong id="liveRatingAverage">5.0 / 5</strong>
+              </div>
+
+              <div class="form-group">
+                <label for="evalCommentInput">ملاحظات التقييم والتوصيات</label>
+                <textarea
+                  id="evalCommentInput"
+                  rows="3"
+                  placeholder="أدخل تفاصيل الأداء الميداني، نقاط القوة، أو الملاحظات..."
+                  required
+                ></textarea>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-full">اعتماد وحفظ التقييم</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- All Evaluations Log -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>سجل جميع التقييمات</h3>
+              <select id="filterEvaluationsSelect" class="compact-select" aria-label="تصفية حسب العسكري">
+                <option value="all">كل العساكر</option>
+              </select>
+            </div>
+            <div id="allEvaluationsList" class="evaluations-list">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- عسكري الشهر (Officer of the Month) at the end of All Evaluations Log -->
+            <div class="officer-month-section" id="officerOfMonthSection">
+              <div class="officer-month-header">
+                <div class="officer-month-title">
+                  <span aria-hidden="true"><i class="fa-solid fa-trophy" aria-hidden="true"></i></span>
+                  <h4>عسكري الشهر</h4>
+                </div>
+                <span class="officer-month-badge" id="officerOfMonthLabel">تكريم التميز</span>
+              </div>
+
+              <div class="officer-month-showcase" id="officerOfMonthShowcase">
+                <!-- Populated dynamically by app.js -->
+              </div>
+
+              <form id="officerOfMonthForm" class="officer-month-form admin-only">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="ootmSelect">اختيار عسكري الشهر</label>
+                    <select id="ootmSelect"></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="ootmPeriodInput">الشهر / الفترة</label>
+                    <input type="text" id="ootmPeriodInput" placeholder="مثال: ديسمبر 2026" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="ootmReasonInput">سبب التكريم</label>
+                  <input type="text" id="ootmReasonInput" placeholder="مثال: أعلى التزام وانضباط في الدوريات الميدانية" />
+                </div>
+                <div class="officer-month-actions">
+                  <button type="submit" class="btn btn-primary btn-sm">اعتماد عسكري الشهر</button>
+                  <button type="button" id="ootmAutoBtn" class="btn btn-outline btn-sm">اختيار أفضل عسكري (التقييم + الساعات)</button>
+                </div>
+                <div class="ootm-formula-hint" id="ootmTopLeaderHint">
+                  تُحسب نقاط أفضل عسكري من التقييم + الساعات الميدانية
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- ملخص الحضور والساعات ونقاط أفضل عسكري داخل قسم التقييم -->
+        <div class="panel-card eval-attendance-panel">
+          <div class="panel-header">
+            <h3>ملخص الساعات والحضور وترتيب أفضل عسكري</h3>
+            <button type="button" class="btn btn-outline btn-xs admin-only" data-jump-view="attendance">فتح قسم التحضير ←</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>الرقم</th>
+                  <th>اسم العسكري</th>
+                  <th>الساعات</th>
+                  <th>كم مرة حضر</th>
+                  <th>كم مرة لم يحضر</th>
+                  <th>بعذر</th>
+                  <th>نسبة الحضور</th>
+                  <th>نقاط أفضل عسكري</th>
+                </tr>
+              </thead>
+              <tbody id="evalAttendanceTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Officers Attendance Section (تحضير العساكر) -->
+      <section id="view-attendance" class="view-section" aria-labelledby="attSectionHeading">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumbs">
+              <button class="crumb-link" data-jump-view="welcome">Welcome</button>
+              <span>/</span>
+              <span>تحضير العساكر</span>
+            </div>
+            <h2 id="attSectionHeading" class="page-title">تحضير العساكر</h2>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-outline btn-sm" data-jump-view="evaluations">
+              <span><i class="fa-solid fa-star" aria-hidden="true"></i></span>
+              <span>الانتقال إلى التقييم</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="att-workspace-grid">
+          <!-- Roll Call Form -->
+          <div class="panel-card admin-only">
+            <div class="panel-header">
+              <h3>تسجيل تحضير جديد</h3>
+              <span class="panel-tag" id="attDraftCounter">0 حاضر • 0 لم يحضر • 0 عذر</span>
+            </div>
+
+            <form id="attendanceSessionForm" class="styled-form">
+              <div class="form-row-3">
+                <div class="form-group">
+                  <label for="attDateInput">التاريخ</label>
+                  <input type="date" id="attDateInput" required />
+                </div>
+                <div class="form-group">
+                  <label for="attShiftSelect">النوبة / الدوام</label>
+                  <select id="attShiftSelect">
+                    <option value="نوبة صباحية">نوبة صباحية</option>
+                    <option value="نوبة مسائية">نوبة مسائية</option>
+                    <option value="نوبة ليلية">نوبة ليلية</option>
+                    <option value="تجمع / تدريب">تجمع / تدريب</option>
+                    <option value="دورية عامة">دورية عامة</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="attRecorderInput">المسؤول عن التحضير</label>
+                  <input type="text" id="attRecorderInput" placeholder="مثال: قائد النوبة" required />
+                </div>
+              </div>
+
+              <div class="att-toolbar">
+                <input
+                  type="search"
+                  id="attRosterSearch"
+                  class="att-search-input"
+                  placeholder="ابحث عن عسكري للتحضير..."
+                  aria-label="ابحث عن عسكري للتحضير"
+                />
+                <div class="att-bulk-btns">
+                  <button type="button" class="btn btn-outline btn-xs" id="attMarkAllPresentBtn">تحديد الكل حاضر</button>
+                  <button type="button" class="btn btn-outline btn-xs" id="attMarkAllAbsentBtn">تحديد الكل لم يحضر</button>
+                  <button type="button" class="btn btn-outline btn-xs" id="attClearDraftBtn">مسح</button>
+                </div>
+              </div>
+
+              <div id="attChecklistContainer" class="att-checklist">
+                <!-- Populated dynamically by app.js -->
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-full">اعتماد وحفظ التحضير</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Past Attendance Sessions -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>سجل جلسات التحضير</h3>
+              <span class="panel-tag" id="attSessionsCountTag">0 جلسة</span>
+            </div>
+            <div id="attSessionsList" class="evaluations-list">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- آخر شي: ملخص كم مرة حضر وكم مرة لا لكل شخص -->
+        <div class="panel-card att-summary-panel">
+          <div class="panel-header">
+            <div>
+              <h3>إحصائيات الحضور النهائية (كم مرة حضر وكم مرة لا)</h3>
+            </div>
+            <input
+              type="search"
+              id="attSummarySearchInput"
+              class="compact-select att-summary-search"
+              placeholder="تصفية بالاسم..."
+              aria-label="تصفية جدول الحضور بالاسم"
+            />
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>الرقم</th>
+                  <th>اسم العسكري</th>
+                  <th>الرتبة</th>
+                  <th>كم مرة حضر</th>
+                  <th>كم مرة لم يحضر</th>
+                  <th>بعذر (وآخر عذر)</th>
+                  <th>نسبة الحضور</th>
+                  <th class="admin-only">تسجيل سريع</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceSummaryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Chain of Command / السلم الإداري -->
+      <section id="view-hierarchy" class="view-section" aria-labelledby="hierarchySectionHeading">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumbs">
+              <button class="crumb-link" data-jump-view="welcome">Welcome</button>
+              <span>/</span>
+              <span>السلم الإداري</span>
+            </div>
+            <h2 id="hierarchySectionHeading" class="page-title">السلم الإداري الخاص بالسكواد</h2>
+          </div>
+          <div class="header-actions admin-only">
+            <button class="btn btn-outline btn-sm" id="resetHierarchyBtn" title="استعادة السلم الإداري الافتراضي">
+              استعادة السلم الافتراضي
+            </button>
+          </div>
+        </div>
+
+        <div class="hierarchy-layout">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>القيادة والتسلسل الإداري (من الأعلى للأدنى)</h3>
+              <span class="panel-tag">Echo Chain of Command</span>
+            </div>
+            <div id="hierarchyStackList" class="hierarchy-stack">
+              <!-- Populated dynamically one below another by app.js -->
+            </div>
+          </div>
+
+          <div class="panel-card admin-only">
+            <div class="panel-header">
+              <h3>إضافة أو تعديل منصب إداري</h3>
+              <span class="panel-tag">إدارة السلم</span>
+            </div>
+            <form id="hierarchyAddForm" class="styled-form">
+              <div class="form-group">
+                <label for="hierarchyRoleInput">المنصب / الرتبة الإدارية</label>
+                <input type="text" id="hierarchyRoleInput" dir="ltr" placeholder="e.g. Echo Management" required />
+              </div>
+              <div class="form-group">
+                <label for="hierarchyNameInput">الاسم</label>
+                <input type="text" id="hierarchyNameInput" dir="ltr" placeholder="e.g. Officer Name" required />
+              </div>
+              <div class="form-group">
+                <label for="hierarchyTierSelect">المستوى</label>
+                <select id="hierarchyTierSelect">
+                  <option value="command">القيادة العليا (High Command)</option>
+                  <option value="leader">قيادة السكواد (Echo Leadership)</option>
+                  <option value="management" selected>إدارة السكواد (Echo Management)</option>
+                </select>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-full">إضافة إلى السلم الإداري</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Promotion Requirements / متطلبات الترقية -->
+      <section id="view-promotions" class="view-section" aria-labelledby="promoSectionHeading">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumbs">
+              <button class="crumb-link" data-jump-view="welcome">Welcome</button>
+              <span>/</span>
+              <span>متطلبات الترقية</span>
+            </div>
+            <h2 id="promoSectionHeading" class="page-title">متطلبات الترقية</h2>
+          </div>
+          <div class="header-actions header-tools-wrap admin-only">
+            <button class="btn btn-primary btn-sm" id="saveAllPromotionsBtn">
+              <span><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i></span>
+              <span>حفظ جميع الخانات</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h3>جدول متطلبات الترقية (خانات تعبئة لكل عسكري)</h3>
+            </div>
+            <div class="promo-toolbar">
+              <input
+                type="search"
+                id="promoSearchInput"
+                class="compact-select"
+                placeholder="ابحث عن اسم عسكري..."
+                aria-label="ابحث عن اسم عسكري في متطلبات الترقية"
+              />
+              <select id="promoFilterSelect" class="compact-select" aria-label="تصفية حسب الجاهزية">
+                <option value="all">الكل</option>
+                <option value="ready">جاهز للترقية</option>
+                <option value="pending">قيد الإكمال</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table promo-table">
+              <thead>
+                <tr>
+                  <th>الرقم</th>
+                  <th>اسم العسكري</th>
+                  <th>الرتبة الحالية</th>
+                  <th>الترقية إلى</th>
+                  <th>الساعات المطلوبة</th>
+                  <th>الونقات</th>
+                  <th>المهام / التقارير</th>
+                  <th>ملاحظات</th>
+                  <th>الحالة والإجراء</th>
+                </tr>
+              </thead>
+              <tbody id="promotionReqsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- إدارة وتعديل الرتب داخل الموقع -->
+        <div class="panel-card admin-only" style="margin-top:20px;">
+          <div class="panel-header">
+            <div>
+              <h3>إدارة وتعديل الرتب داخل الموقع</h3>
+            </div>
+            <button type="button" class="btn btn-outline btn-xs" id="resetRanksBtn">استعادة الرتب الافتراضية</button>
+          </div>
+
+          <form id="addNewRankForm" class="officer-record-form">
+            <input
+              type="text"
+              id="newRankNameInput"
+              class="att-search-input"
+              dir="ltr"
+              placeholder="اكتب اسم رتبة جديدة بالإنجليزية (مثال: Corporal)..."
+              required
+            />
+            <button type="submit" class="btn btn-primary btn-sm">+ إضافة رتبة</button>
+          </form>
+
+          <div id="ranksEditorList" class="ranks-editor-grid">
+            <!-- Populated dynamically by app.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 6.5 Officers of the Week / Month (عساكر الأسبوع والشهر) -->
+      <section id="view-topofficers" class="view-section" aria-labelledby="topOfficersHeading">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumbs admin-only">
+              <button class="crumb-link" data-jump-view="welcome">Welcome</button>
+              <span>/</span>
+              <span>عساكر الأسبوع والشهر</span>
+            </div>
+            <h2 id="topOfficersHeading" class="page-title">عساكر الأسبوع والشهر</h2>
+          </div>
+        </div>
+        <div id="toAdminRoot" class="admin-only"></div>
+        <div id="toBoardRoot" class="to-board"></div>
+      </section>
+
+      <!-- 7. Admin Portal & Accounts Manager (قسم الإدارة) -->
+      <section id="view-admin" class="view-section" aria-labelledby="adminSectionHeading">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumbs">
+              <button class="crumb-link" data-jump-view="welcome">Welcome</button>
+              <span>/</span>
+              <span>الإدارة</span>
+            </div>
+            <h2 id="adminSectionHeading" class="page-title">لوحة الإدارة وإدارة الحسابات</h2>
+          </div>
+          <div class="header-actions header-tools-wrap">
+            <button class="btn btn-outline btn-sm" data-jump-view="evaluations"><i class="fa-solid fa-star" aria-hidden="true"></i> التقييمات والساعات</button>
+            <button class="btn btn-outline btn-sm" data-jump-view="attendance"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> التحضير</button>
+            <button class="btn btn-outline btn-sm" data-jump-view="promotions"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> متطلبات الترقية والرتب</button>
+            <button class="btn btn-outline btn-sm" data-jump-view="topofficers"><i class="fa-solid fa-trophy" aria-hidden="true"></i> عساكر الأسبوع والشهر</button>
+            <button class="btn btn-outline btn-sm" data-jump-view="hierarchy"><i class="fa-solid fa-medal" aria-hidden="true"></i> السلم الإداري</button>
+          </div>
+        </div>
+
+        <div class="eval-workspace-grid">
+          <!-- Create Account Form -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>إنشاء حساب جديد (إدارة أو عضو)</h3>
+              <span class="panel-tag">إدارة الحسابات</span>
+            </div>
+
+            <form id="createAccountForm" class="styled-form">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="newAccUsername">اسم المستخدم (Username)</label>
+                  <input type="text" id="newAccUsername" dir="ltr" placeholder="e.g. saad.h" required />
+                </div>
+                <div class="form-group">
+                  <label for="newAccPassword">كلمة المرور (Password)</label>
+                  <input type="text" id="newAccPassword" dir="ltr" placeholder="e.g. 123456" required />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="newAccRole">الصلاحية</label>
+                  <select id="newAccRole">
+                    <option value="member">عضو (عرض البيانات فقط)</option>
+                    <option value="admin">إدارة (تعديل كامل + إدارة الحسابات)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="newAccNote">وصف / اسم الشخص (اختياري)</label>
+                  <input type="text" id="newAccNote" placeholder="مثال: حساب سعد هزاع" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="newAccOfficer">ربط بملف عسكري (لعرض البروفايل)</label>
+                <select id="newAccOfficer"></select>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-full">+ إنشاء الحساب وحفظه</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Accounts List -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>الحسابات المسجلة</h3>
+              <span class="panel-tag" id="accountsCountTag">2 حساب</span>
+            </div>
+            <input type="search" id="accountsSearchInput" class="att-search-input" placeholder="ابحث بالاسم أو رقم الديسكورد..." aria-label="بحث في الحسابات" style="margin-bottom:12px;" />
+            <div id="adminAccountsList" class="evaluations-list">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer" id="siteFooter">
+        <div class="site-footer-line"></div>
+        <div class="site-footer-content">
+          <span class="footer-dept">LOS SANTOS POLICE DEPARTMENT • ECHO</span>
+          <span class="footer-credit">اعداد ABU D7IM</span>
+        </div>
+      </footer>
+    </main>
+    </div><!-- /stage -->
+  </div>
+
+  <!-- Quick Search Command Palette Modal (Ctrl+K) -->
+  <div id="quickSearchModal" class="cmd-modal" role="dialog" aria-modal="true" aria-label="البحث السريع" style="display:none;">
+    <div class="cmd-backdrop" id="cmdBackdrop"></div>
+    <div class="cmd-box">
+      <div class="cmd-input-row">
+        <span><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
+        <input
+          type="search"
+          id="cmdSearchInput"
+          class="cmd-input"
+          placeholder="ابحث عن اسم عسكري أو قسم..."
+          autocomplete="off"
+        />
+        <button type="button" id="cmdCloseBtn" class="btn btn-outline btn-xs">ESC</button>
+      </div>
+      <div id="cmdResultsList" class="cmd-results"></div>
+    </div>
+  </div>
+
+  <!-- Admin Gate Modal (دخول الإدارة من القائمة العلوية) -->
+  <div id="adminSwitchModal" class="cmd-modal" role="dialog" aria-modal="true" aria-label="دخول الإدارة" style="display:none;">
+    <div class="cmd-backdrop" id="adminSwitchBackdrop"></div>
+    <div class="cmd-box admin-modal-box">
+      <div class="panel-header" style="margin-bottom:14px;">
+        <h3>تسجيل دخول قسم الإدارة</h3>
+        <button type="button" id="adminSwitchCloseBtn" class="btn btn-outline btn-xs">إغلاق</button>
+      </div>
+      <form id="adminSwitchForm" class="styled-form">
+        <div class="form-group">
+          <label for="adminSwitchUsername">اسم المستخدم الإداري</label>
+          <input type="text" id="adminSwitchUsername" dir="ltr" placeholder="1.gl" required />
+        </div>
+        <div class="form-group">
+          <label for="adminSwitchPassword">كلمة المرور</label>
+          <input type="password" id="adminSwitchPassword" dir="ltr" placeholder="••••••" required />
+        </div>
+        <div id="adminSwitchError" class="login-error" style="display:none;"></div>
+        <button type="submit" class="btn btn-primary btn-full">دخول قسم الإدارة</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  <script src="app.js"></script>
+  <script src="i18n.js"></script>
+</body>
+</html>
