@@ -252,6 +252,129 @@
     }
   }
 
+  // ==========================================================
+  // Supabase (حفظ البيانات في السيرفر)
+  // القراءة للجميع، والكتابة للأدمن فقط (بعد تسجيل دخوله بـ Supabase Auth)
+  // ==========================================================
+  const SUPABASE_URL = "https://qbjsuawzewlfjsgpvqtz.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_KQyHzO0NIJaLKp4jmmgv8A_BO6qReiT";
+  const ADMIN_EMAIL = "d7om.a33@gmail.com";
+
+  const cloud = { token: null, refresh: null, loaded: false, timer: null, dirty: false };
+
+  function cloudHeaders(extra) {
+    const h = { apikey: SUPABASE_KEY, "Content-Type": "application/json", ...(extra || {}) };
+    if (cloud.token) h.Authorization = "Bearer " + cloud.token;
+    return h;
+  }
+
+  // يقرأ الحالة من السيرفر: "found" | "empty" | "error"
+  async function cloudLoad() {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/portal_state?id=eq.1&select=data`, {
+        headers: cloudHeaders()
+      });
+      if (!res.ok) return "error";
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.length === 0) {
+        cloud.loaded = true;
+        return "empty";
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(rows[0].data));
+      state = loadState();
+      cloud.loaded = true;
+      return "found";
+    } catch {
+      return "error";
+    }
+  }
+
+  // نسخة للسيرفر: بدون كلمات مرور حسابات الإدارة
+  function cloudPayload() {
+    const copy = JSON.parse(JSON.stringify(state));
+    (copy.accounts || []).forEach((a) => {
+      if (a.role === "admin") a.password = "";
+    });
+    return copy;
+  }
+
+  async function cloudRefreshSession() {
+    if (!cloud.refresh) return false;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: cloud.refresh })
+      });
+      if (!res.ok) return false;
+      const j = await res.json();
+      cloud.token = j.access_token;
+      cloud.refresh = j.refresh_token;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function cloudPushNow(retried) {
+    if (!cloud.token || !cloud.loaded) return;
+    cloud.dirty = false;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/portal_state?on_conflict=id`, {
+        method: "POST",
+        headers: cloudHeaders({ Prefer: "resolution=merge-duplicates,return=minimal" }),
+        body: JSON.stringify({ id: 1, data: cloudPayload(), updated_at: new Date().toISOString() }),
+        keepalive: true
+      });
+      if (res.status === 401 && !retried && (await cloudRefreshSession())) return cloudPushNow(true);
+      if (res.status === 401 || res.status === 403) {
+        cloud.token = null;
+        showToast("انتهت جلسة الإدارة، سجّل الدخول من جديد عشان يتم الحفظ.");
+        return;
+      }
+      if (!res.ok) showToast("تعذر الحفظ على السيرفر، حاول مرة ثانية.");
+    } catch {
+      showToast("تعذر الاتصال بالسيرفر، لم يتم الحفظ.");
+    }
+  }
+
+  function cloudSchedulePush() {
+    if (!cloud.token || !cloud.loaded) return;
+    cloud.dirty = true;
+    clearTimeout(cloud.timer);
+    cloud.timer = setTimeout(() => cloudPushNow(), 700);
+  }
+
+  window.addEventListener("pagehide", () => {
+    if (cloud.dirty) cloudPushNow();
+  });
+
+  async function cloudSignIn(password) {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ email: ADMIN_EMAIL, password })
+      });
+      if (!res.ok) return false;
+      const j = await res.json();
+      cloud.token = j.access_token;
+      cloud.refresh = j.refresh_token;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function cloudBootstrap() {
+    const status = await cloudLoad();
+    if (status === "found") {
+      renderAll();
+    } else if (status === "error") {
+      showToast("تعذر الاتصال بالسيرفر، يتم عرض النسخة المحفوظة على جهازك.");
+    }
+  }
+
   let state = loadState();
   let currentUser = null;
 
@@ -327,6 +450,7 @@
     } catch {
       // Ignore storage errors in restricted environments
     }
+    cloudSchedulePush();
   }
 
   function escapeHtml(text) {
@@ -538,20 +662,44 @@
     const cleanUser = String(username || "").trim().toLowerCase();
     const cleanPass = String(password || "");
     return (state.accounts || []).find(
-      (acc) => acc.username.toLowerCase() === cleanUser && acc.password === cleanPass
+      (acc) => acc.role !== "admin" && acc.username.toLowerCase() === cleanUser && acc.password === cleanPass
     );
   }
 
-  loginFormEl.addEventListener("submit", (e) => {
+  loginFormEl.addEventListener("submit", async (e) => {
     e.preventDefault();
     const username = document.getElementById("loginUsernameInput").value;
     const password = document.getElementById("loginPasswordInput").value;
-    const matched = authenticateUser(username, password);
+    const cleanUser = String(username || "").trim().toLowerCase();
 
-    if (!matched) {
+    const fail = () => {
       loginErrorEl.textContent = "اسم المستخدم أو كلمة المرور غير صحيحة.";
       loginErrorEl.style.display = "block";
-      return;
+    };
+
+    let matched = null;
+    const adminAcc = (state.accounts || []).find(
+      (a) => a.role === "admin" && a.username.toLowerCase() === cleanUser
+    );
+    if (adminAcc || cleanUser === ADMIN_EMAIL.toLowerCase()) {
+      // الإدارة: التحقق عبر Supabase Auth
+      const ok = await cloudSignIn(password);
+      if (!ok) return fail();
+      const status = await cloudLoad();
+      if (status === "error") {
+        cloud.token = null;
+        loginErrorEl.textContent = "تعذر الاتصال بالسيرفر، حاول مرة ثانية.";
+        loginErrorEl.style.display = "block";
+        return;
+      }
+      matched =
+        (state.accounts || []).find((a) => a.role === "admin" && a.username.toLowerCase() === cleanUser) ||
+        (state.accounts || []).find((a) => a.role === "admin") ||
+        { ...STAFF_ACCOUNTS[0] };
+      if (status === "empty") await cloudPushNow(); // أول مرة: نرفع البيانات الحالية للسيرفر
+    } else {
+      matched = authenticateUser(username, password);
+      if (!matched) return fail();
     }
 
     loginErrorEl.style.display = "none";
@@ -2336,6 +2484,7 @@
       const oldP = document.getElementById("cpOld").value;
       const newP = document.getElementById("cpNew").value;
       const newP2 = document.getElementById("cpNew2").value;
+      if (!cloud.token) return fail("تغيير كلمة المرور غير متاح حالياً، تواصل مع الإدارة.");
       if (acc.password !== oldP) return fail("كلمة المرور الحالية غير صحيحة.");
       if (newP.length < 4) return fail("كلمة المرور الجديدة قصيرة (4 أحرف على الأقل).");
       if (newP !== newP2) return fail("تأكيد كلمة المرور غير مطابق.");
@@ -3183,6 +3332,7 @@
 
   document.getElementById("resetDataBtn").addEventListener("click", () => {
     if (!isAdmin()) return;
+    if (!window.confirm("سيتم مسح كل البيانات من السيرفر وإرجاعها للافتراضي. متأكد؟")) return;
     state = createDefaultState();
     attDraftRecords = {};
     attDraftReasons = {};
@@ -3506,6 +3656,10 @@
   });
 
   document.getElementById("logoutBtn").addEventListener("click", () => {
+    clearTimeout(cloud.timer);
+    if (cloud.dirty) cloudPushNow();
+    cloud.token = null;
+    cloud.refresh = null;
     saveSessionUser(null);
     pendingAfterLoginView = null;
     const pfRoot = document.getElementById("profileRoot");
@@ -3648,4 +3802,5 @@
   startLiveTacticalClock();
   renderCriteriaInputs();
   renderAll();
+  cloudBootstrap();
 })();
