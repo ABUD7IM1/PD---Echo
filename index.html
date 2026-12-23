@@ -1083,6 +1083,31 @@
             </div>
           </div>
         </div>
+
+        <!-- Automatic Backup & Restore Points -->
+        <div class="panel-card" id="adminBackupPanel" style="margin-top:18px;">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> النسخ الاحتياطي ونقاط الاستعادة التلقائية</h3>
+            <span class="panel-tag" id="backupHistoryCountTag">0 نسخة</span>
+          </div>
+          <p class="eval-meta" style="margin-bottom:12px;">
+            يتم حفظ نقطة استعادة تلقائية في المتصفح كل 5 دقائق عند أي تعديل (آخر 12 نسخة)، ويمكنك إنشاء نسخة فورية أو تنزيل ملف JSON واستعادته في أي وقت إذا انحذف أي شيء بالخطأ.
+          </p>
+          <div class="header-actions header-tools-wrap" style="margin-bottom:14px;">
+            <button type="button" class="btn btn-primary btn-sm" id="createSnapshotBtn">
+              <i class="fa-solid fa-shield-halved" aria-hidden="true"></i> إنشاء نقطة استعادة الآن
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" id="adminExportBackupBtn">
+              <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> تنزيل نسخة JSON
+            </button>
+            <label class="btn btn-outline btn-sm import-label" for="importBackupInput">
+              <i class="fa-solid fa-folder-open" aria-hidden="true"></i> استعادة من ملف JSON
+            </label>
+          </div>
+          <div id="adminBackupHistoryList" class="evaluations-list">
+            <!-- Populated dynamically by app.js -->
+          </div>
+        </div>
       </section>
 
       <!-- Echo Achievements & Cases Admin View (للإدارة فقط) -->
