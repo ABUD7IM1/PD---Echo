@@ -375,9 +375,64 @@
     reports: 5
   };
 
+  const BACKUP_HISTORY_KEY = "lspd_portal_auto_backups_v1";
+  const MAX_AUTO_BACKUPS = 12;
+  const AUTO_BACKUP_INTERVAL_MS = 5 * 60 * 1000;
+
+  function loadAutoBackups() {
+    try {
+      const raw = localStorage.getItem(BACKUP_HISTORY_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveAutoBackups(list) {
+    let trimmed = list.slice(0, MAX_AUTO_BACKUPS);
+    while (trimmed.length > 0) {
+      try {
+        localStorage.setItem(BACKUP_HISTORY_KEY, JSON.stringify(trimmed));
+        return;
+      } catch {
+        trimmed = trimmed.slice(0, trimmed.length - 1);
+      }
+    }
+  }
+
+  function createBackupSnapshot(reason = "حفظ تلقائي", force = false) {
+    try {
+      const list = loadAutoBackups();
+      const nowTs = Date.now();
+      if (!force && list.length > 0 && nowTs - Number(list[0].ts || 0) < AUTO_BACKUP_INTERVAL_MS) {
+        return false;
+      }
+      const snap = {
+        id: `bak-${nowTs}`,
+        ts: nowTs,
+        createdAt: formatNow(),
+        reason,
+        counts: {
+          officers: (state.officers || []).length,
+          sessions: (state.attendanceSessions || []).length,
+          evals: (state.evaluations || []).length,
+          reports: (state.reports || []).length
+        },
+        data: structuredClone(state)
+      };
+      list.unshift(snap);
+      saveAutoBackups(list);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      createBackupSnapshot("حفظ تلقائي", false);
     } catch {
       // Ignore storage errors in restricted environments
     }
@@ -2092,6 +2147,72 @@
       });
 
       listEl.appendChild(card);
+    });
+    renderAdminBackupPanel();
+  }
+
+  function renderAdminBackupPanel() {
+    const listEl = document.getElementById("adminBackupHistoryList");
+    const countEl = document.getElementById("backupHistoryCountTag");
+    if (!listEl || !countEl) return;
+    const backups = loadAutoBackups();
+    countEl.textContent = `${backups.length} نسخة`;
+    if (backups.length === 0) {
+      listEl.innerHTML = `<div class="empty-state">لا توجد نقاط استعادة محفوظة بعد — اضغط "إنشاء نقطة استعادة الآن" أو ستُحفظ تلقائياً عند أول تعديل.</div>`;
+      return;
+    }
+    listEl.innerHTML = "";
+    backups.forEach((snap) => {
+      const c = snap.counts || {};
+      const item = document.createElement("div");
+      item.className = "eval-item";
+      item.innerHTML = `
+        <div class="eval-item-head">
+          <div>
+            <span class="eval-target" dir="rtl">${escapeHtml(snap.reason || "نسخة احتياطية")}</span>
+            <div class="eval-meta" dir="ltr">${escapeHtml(snap.createdAt || "")}</div>
+          </div>
+          <div class="att-stat-pills">
+            <span class="att-pill att-pill-yes">عساكر: ${Number(c.officers || 0)}</span>
+            <span class="att-pill att-pill-hours">تحضير: ${Number(c.sessions || 0)}</span>
+            <span class="att-pill att-pill-excused">تقارير: ${Number(c.reports || 0)}</span>
+          </div>
+        </div>
+        <div class="eval-item-foot">
+          <span>تقييمات: ${Number(c.evals || 0)}</span>
+          <div class="att-session-foot-btns">
+            <button type="button" class="btn btn-primary btn-xs" data-bak-restore="${escapeHtml(snap.id)}">استعادة</button>
+            <button type="button" class="btn btn-outline btn-xs" data-bak-dl="${escapeHtml(snap.id)}">تنزيل</button>
+            <button type="button" class="delete-eval-btn" data-bak-del="${escapeHtml(snap.id)}">حذف</button>
+          </div>
+        </div>
+      `;
+      item.querySelector("[data-bak-restore]").addEventListener("click", () => {
+        if (!window.confirm(`استعادة النسخة المحفوظة بتاريخ (${snap.createdAt})؟ سيتم حفظ نسخة أمان تلقائية للوضع الحالي قبل الاستعادة.`)) return;
+        createBackupSnapshot("قبل الاستعادة", true);
+        state = migrateState(structuredClone(snap.data));
+        saveState();
+        renderAll();
+        showToast("تمت استعادة النسخة الاحتياطية بنجاح.");
+      });
+      item.querySelector("[data-bak-dl]").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(snap.data, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `lspd-echo-snapshot-${String(snap.createdAt || "backup").replace(/[: ]/g, "-")}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+      item.querySelector("[data-bak-del]").addEventListener("click", () => {
+        const next = loadAutoBackups().filter((b) => b.id !== snap.id);
+        saveAutoBackups(next);
+        renderAdminBackupPanel();
+        showToast("تم حذف نقطة الاستعادة.");
+      });
+      listEl.appendChild(item);
     });
   }
 
@@ -4317,6 +4438,8 @@
 
   document.getElementById("resetDataBtn").addEventListener("click", () => {
     if (!isAdmin()) return;
+    if (!window.confirm("هل أنت متأكد من إعادة ضبط البيانات؟ سيتم حفظ نسخة احتياطية تلقائية قبل الإعادة.")) return;
+    createBackupSnapshot("قبل إعادة ضبط البيانات", true);
     state = createDefaultState();
     attDraftRecords = {};
     attDraftReasons = {};
@@ -4441,7 +4564,7 @@
   });
 
   // Export & Import JSON Backup
-  document.getElementById("exportBackupBtn").addEventListener("click", () => {
+  function downloadJsonBackup() {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -4452,6 +4575,14 @@
     a.remove();
     URL.revokeObjectURL(url);
     showToast("تم تنزيل النسخة الاحتياطية بنجاح.");
+  }
+
+  document.getElementById("exportBackupBtn").addEventListener("click", downloadJsonBackup);
+  document.getElementById("adminExportBackupBtn")?.addEventListener("click", downloadJsonBackup);
+  document.getElementById("createSnapshotBtn")?.addEventListener("click", () => {
+    createBackupSnapshot("نسخة يدوية من الإدارة", true);
+    renderAdminBackupPanel();
+    showToast("تم إنشاء نقطة استعادة بنجاح.");
   });
 
   document.getElementById("importBackupInput").addEventListener("change", (e) => {
@@ -4480,7 +4611,8 @@
           hoursAwards: parsed.hoursAwards,
           attendanceLive: parsed.attendanceLive,
           reports: parsed.reports,
-          reportPeople: parsed.reportPeople
+          reportPeople: parsed.reportPeople,
+          echoShowcase: parsed.echoShowcase
         };
         state.officers.forEach((o) => {
           o.rank = normalizeRank(o.rank);
